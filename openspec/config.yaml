@@ -1,0 +1,49 @@
+schema: spec-driven
+
+context: |
+  Language: ru
+  All artifacts must be written in ru.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Проект: РА-Монитор — демо-стек мониторинга на Docker Compose.
+  Состав:
+  - dashboard/host — web-хост RaMonitor.Host (.NET 11), подключает Aspire.Dashboard через DI;
+  - dashboard/aspire — vendored исходники Aspire Dashboard v17 (.NET 11), вкладки
+    Management, Search, Files, viewers, уведомления;
+  - dashboard/panels — RaMonitor.Panels, SDK панелей (net10.0;net11.0);
+  - src/App1.Api, src/App2.Counter — .NET 10 приложения с панелями и OTLP;
+  - src/OtlpJsTest — Node.js 22 без npm-зависимостей, OTLP/HTTP JSON и панель.
+
+  Жёсткие ограничения:
+  - нельзя добавлять iframe, nginx и Aspire AppHost;
+  - dashboard/aspire не должен ссылаться на RaMonitor.Panels (конфликт версий OpenTelemetry);
+  - OtelDemo.slnx собирается только на .NET 10; dashboard/aspire и dashboard/host требуют .NET 11
+    (DOTNET_ROOT=$HOME/.dotnet11);
+  - документация и UI на русском, ссылки на скриншоты относительные;
+  - после изменения поведения обновлять README.md, dashboard/README.md, docs/di.md.
+
+  Проверки перед завершением изменения:
+  - dotnet build OtelDemo.slnx -c Release;
+  - dotnet build dashboard/host/RaMonitor.Host.csproj -c Release -p:PublishAot=false (SDK .NET 11);
+  - node --check src/OtlpJsTest/server.js;
+  - docker compose config;
+  - UI на http://localhost:18888 через chrome-devtools MCP.
+
+rules:
+  proposal:
+    - Указывать, затрагивает ли изменение .NET 10, .NET 11 и/или Node.js.
+    - Явно перечислять, что остаётся вне области изменения.
+  tasks:
+    - Включать сборку затронутых проектов и проверку docker compose config.
+    - Для UI-изменений добавлять ручную проверку на http://localhost:18888.
+  design:
+    - Учитывать разделение dashboard/aspire (без ссылок на RaMonitor.Panels) и dashboard/host.
+
+operations:
+  apply:
+    guidance:
+      - Не добавлять iframe, nginx и Aspire AppHost.
+      - После изменения поведения обновлять документы из раздела «Проверки».
+  archive:
+    guidance:
+      - Кратко перечислять обновлённые capability и затронутые приложения.

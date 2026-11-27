@@ -14,6 +14,41 @@
 - **otlp-js-test** (`Node.js`) с собственной метрикой и панелью;
 - файловый браузер, уведомления, viewers и автообновление панелей.
 
+## OpenSpec (spec-driven development)
+
+Проект использует **OpenSpec** (`openspec/config.yaml`, схема `spec-driven`).
+
+```text
+openspec/specs/    # текущее поведение системы (capability/spec.md)
+openspec/changes/  # запланированные изменения: proposal, specs, design, tasks
+.agents/skills/    # сгенерированные навыки OpenSpec для opencode
+```
+
+Правила:
+
+- `openspec/specs/**` — источник истины о том, как система работает **сейчас**;
+- новую функциональность и изменение поведения оформлять через
+  `openspec/changes/<change>/`, а не правкой main-спеки напрямую;
+- после реализации изменение архивируется, и main-спеки обновляются;
+- артефакты пишутся **на русском**, структурные заголовки и `SHALL`/`WHEN`/
+  `THEN` — на английском;
+- `.agents/skills/**` генерируются CLI — не редактировать вручную.
+
+CLI не установлен глобально, запускать через `npx`:
+
+```bash
+npx -y @fission-ai/openspec@2.2.0 list
+npx -y @fission-ai/openspec@2.2.0 validate --specs
+npx -y @fission-ai/openspec@2.2.0 new change <change-name>
+npx -y @fission-ai/openspec@2.2.0 status --change <change-name>
+npx -y @fission-ai/openspec@2.2.0 archive <change-name>
+```
+
+В opencode доступны навыки `/openspec-propose`, `/openspec-apply-change`,
+`/openspec-archive-change`, `/openspec-sync-specs`, `/openspec-update-change`,
+`/openspec-explore`. Дополнительные workflow (new, continue, ff, verify,
+onboard, bulk-archive) включаются через `openspec config profile`.
+
 ## Пример запуска
 
 Канонический способ — Docker Compose:
@@ -146,7 +181,9 @@ node src/OtlpJsTest/server.js
 `http://localhost:4317` (gRPC) и `http://localhost:4318` (HTTP) вместо
 `18889`/`18890`.
 
-JS app отправляет `js.counter.value` через OTLP/HTTP JSON:
+JS app отправляет `js.counter.value` через OTLP/HTTP JSON, а также Info-лог
+`🚀 JS counter tick value=…` раз в 10 секунд (`/v1/logs`) и спан
+`🚀 js.counter.tick` (`/v1/traces`):
 
 ```text
 POST http://localhost:18890/v1/metrics   # локальный dashboard
@@ -271,6 +308,7 @@ docker compose down
    проходит на .NET 11.
 3. `node --check src/OtlpJsTest/server.js` без ошибок.
 4. `docker compose config` валиден.
-5. UI проверен на `http://localhost:18888`: управление, поиск, файлы,
+5. `npx -y @fission-ai/openspec@2.2.0 validate --specs` проходит.
+6. UI проверен на `http://localhost:18888`: управление, поиск, файлы,
    автообновление, спиннеры, уведомления.
-6. В консоли браузера нет ошибок.
+7. В консоли браузера нет ошибок.

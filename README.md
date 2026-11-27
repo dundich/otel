@@ -47,6 +47,7 @@
   - [Service discovery](#service-discovery)
 - [Файловый браузер](#файловый-браузер)
 - [Метрики и логи](#метрики-и-логи)
+- [Спецификации (OpenSpec)](#спецификации-openspec)
 - [Конфигурация](#конфигурация)
 - [Сборка](#сборка)
 - [Безопасность](#безопасность)
@@ -1053,6 +1054,10 @@ src/OtlpJsTest/
   каждые 10 секунд;
 - отправляет метрику **`js.counter.value`** через OTLP/HTTP JSON на
   `http://aspire-dashboard:18890/v1/metrics`;
+- отправляет Info-лог **`🚀 JS counter tick value=…`** на `/v1/logs` —
+  раз в 10 секунд, виден в **Structured logs**;
+- отправляет трейс-спан **`🚀 js.counter.tick`** на `/v1/traces` — виден
+  в **Traces**;
 - отдаёт панель `GET /dashboard/panels` и одиночную панель
   `GET /dashboard/panels/JsCounterPanel`:
   - `Label` — **«все будет Js»**;
@@ -1164,6 +1169,11 @@ otlp-js-test   → http://aspire-dashboard:18890/v1/metrics (OTLP/HTTP JSON)
 
 - `js.counter.value` — текущее значение JS-счётчика.
 
+Логи и трейсы `otlp-js-test`:
+
+- `🚀 JS counter tick value=…` — Info-лог в Structured logs раз в 10 секунд;
+- `🚀 js.counter.tick` — span в Traces.
+
 Логи:
 
 - stdout контейнера;
@@ -1235,6 +1245,38 @@ ASPIRE_DASHBOARD_IMAGE=ra-monitor-dashboard:17.0.0
 
 Если `Dashboard__BasePath` не `/`, приложениям нужен
 `DASHBOARD_REGISTRY_URL` с этим префиксом.
+
+## Спецификации (OpenSpec)
+
+Поведение системы описано в **OpenSpec** (spec-driven development):
+
+```text
+openspec/
+  config.yaml          # схема spec-driven, контекст и правила проекта
+  specs/               # текущее поведение по capability
+  changes/             # предложения изменений (proposal, specs, design, tasks)
+  changes/archive/     # завершённые изменения
+```
+
+Базовые спецификации: `dashboard/panels`, `dashboard/management`,
+`dashboard/search`, `dashboard/file-browser`, `dashboard/service-registry`,
+`telemetry/otlp`, `apps/otlp-js-test`.
+
+Изменения оформляются отдельным change и после реализации архивируются —
+архив обновляет `openspec/specs/`. Артефакты пишутся на русском, заголовки и
+`SHALL`/`WHEN`/`THEN` — на английском.
+
+CLI запускается через `npx`:
+
+```bash
+npx -y @fission-ai/openspec@2.2.0 list
+npx -y @fission-ai/openspec@2.2.0 validate --specs
+npx -y @fission-ai/openspec@2.2.0 new change <change-name>
+```
+
+В opencode доступны навыки `/openspec-propose`, `/openspec-apply-change`,
+`/openspec-archive-change`, `/openspec-sync-specs`, `/openspec-update-change`,
+`/openspec-explore`.
 
 ## Сборка
 
