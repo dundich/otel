@@ -22,6 +22,15 @@ public sealed class CounterPanel(CounterService counter, ILogger<CounterPanel> l
     [DashboardInput("Значение", DashboardInputType.ReadOnly, sortOrder: 3)]
     public long Count { get; set; }
 
+    /// <summary>Read-only Markdown-значение: рендерится Markdown-viewer.</summary>
+    [DashboardInput("Сводка", DashboardInputType.Markdown, sortOrder: 4)]
+    public string Summary =>
+        $"**Счётчик app1:** {Count} · " + (Enabled ? "активен" : "на паузе");
+
+    /// <summary>Read-only JSON-значение: объект сериализуется в JSON-viewer.</summary>
+    [DashboardInput("Состояние", DashboardInputType.Json, sortOrder: 5)]
+    public object Snapshot => new { count = Count, step = Step, enabled = Enabled };
+
     // ВЫЗЫВАЕТСЯ ПРИ ПОЯВЛЕНИИ ПАНЕЛИ (каждый GET /dashboard/panels):
     // читает актуальные Step/Enabled из собственного CounterService.
     public Task RenderAsync(CancellationToken cancellationToken = default)

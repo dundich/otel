@@ -1,0 +1,18 @@
+.panel-field-view {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.panel-field-view-label {
+    color: var(--colorNeutralForeground3);
+    font-size: 12px;
+}
+
+/* Значение растягивается по содержимому: прокрутка остаётся у страницы. */
+.panel-field-view ::deep .content-viewer-markdown,
+.panel-field-view ::deep .content-viewer-text {
+    max-height: none;
+    overflow: visible;
+}

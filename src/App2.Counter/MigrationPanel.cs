@@ -9,6 +9,12 @@ namespace App2.Counter;
 /// </summary>
 public sealed class MigrationPanel : IDashboardPanel
 {
+    // Read-only Markdown-значение: дашборд рендерит его Markdown-viewer прямо
+    // в теле панели. Свойству достаточно геттера.
+    public string Warning =>
+        "**ВНИМАНИЕ:** миграция меняет схему PostgreSQL и mapping Elasticsearch. " +
+        "Сделайте резервную копию и согласуйте окно работ.";
+
     // Демонстрационная задержка: в UI кнопка «Миграция» показывает спиннер
     // и остаётся disabled, пока отчёт формируется.
     public async Task<DashboardContent> Report(CancellationToken cancellationToken = default)

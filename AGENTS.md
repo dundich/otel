@@ -242,6 +242,9 @@ POST /dashboard/panels/{panelId}/actions/{actionName}
 - `group` — секция на «Управлении»/«Поиске» (по умолчанию `Управление` или `Найти`);
 - `tab` — необязательная подвкладка «Управления»; пустая строка — обычное
   поведение (секции групп или фильтр на «Поиске»);
+- `fields[].inputType` — `text`, `date`, `int`, `number`, `bool`, `readonly`,
+  `markdown`, `json`; `markdown`/`json` — read-only viewer-поля (`.Markdown(...)`
+  / `.Json(...)` в билдере, `DashboardInputType.Markdown/Json` в атрибутах);
 - `elements` — `label`, `note`, `info`, `warn`;
 - `refreshIntervalMs` — опциональный таймер автообновления;
 - `actions` — кнопки, выполняются через `IDashboardPanel.ExecuteAsync`.

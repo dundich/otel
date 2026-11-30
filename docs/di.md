@@ -331,6 +331,8 @@ builder.AddDashboard(dashboard => dashboard
 | `SearchPanel<T>(...)` | поисковая панель на вкладке «Поиск» (`kind: search`) |
 | `Tab("...")` | отдельная подвкладка «Управления»; ограничена одним `kind` |
 | `Label` / `Note` / `Info` / `Warn` | статические элементы тела панели |
+| `Markdown(p => p.Text, "...")` | read-only поле, рендерится Markdown-viewer |
+| `Json(p => p.Value, "...")` | read-only поле, рендерится JSON-viewer |
 | `AutoRefresh(TimeSpan)` / `AutoRefresh(seconds)` | опциональный таймер перечитывания свойств |
 | `ConfigureHost(host => ...)` | произвольная регистрация в DI хоста |
 
@@ -351,6 +353,23 @@ builder.AddDashboard(dashboard => dashboard
 (`panel` или `search`), поэтому одинаковое имя у обычной и поисковой панели
 даёт две вкладки; ссылка содержит вид — `/management?tab=panel:Миграции`.
 Поисковая панель с `Tab` уходит со страницы «Поиск».
+
+Read-only значения с собственным viewer:
+
+```csharp
+.Panel<MigrationPanel>("Миграции")
+    .Markdown(p => p.Warning, "Предупреждение", sortOrder: 1)
+    .Json(p => p.Snapshot, "Состояние", sortOrder: 2)
+```
+
+- `Markdown` — свойство рендерится Markdown-viewer;
+- `Json` — объект сериализуется в отформатированный JSON, строка показывается
+  как есть.
+
+Обоим полям достаточно геттера, при действиях они не отправляются обратно.
+В дескрипторе это `inputType: "markdown"` / `"json"`; в атрибутной записи —
+`DashboardInputType.Markdown` / `DashboardInputType.Json`. Работает для
+обычных и поисковых панелей.
 
 Автообновление — **opt-in**, по умолчанию выключено:
 

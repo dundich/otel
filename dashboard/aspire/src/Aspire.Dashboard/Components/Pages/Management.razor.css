@@ -306,6 +306,11 @@
     font-size: 12px;
 }
 
+/* Markdown/JSON-значение занимает всю ширину строки полей. */
+.management-field.is-view {
+    grid-column: 1 / -1;
+}
+
 .management-field input[type="text"],
 .management-field input[type="date"],
 .management-field input[type="number"] {

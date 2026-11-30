@@ -27,7 +27,7 @@ builder.AddDashboardPanels(panels => panels
         description: "Пример отчёта по миграциям PostgreSQL и Elasticsearch")
         .Group("База данных")
         .Label($"Последняя миграция: 2026.11.26-01 · 2026-11-26 18:00 · Текущая версия: {appVersion}", sortOrder: 0)
-        .Warn("ВНИМАНИЕ: миграция меняет схему PostgreSQL и mapping Elasticsearch. Сделайте резервную копию и согласуйте окно работ.", sortOrder: 1)
+        .Markdown(p => p.Warning, "Предупреждение", sortOrder: 1)
         .Info("Кнопка «Миграция» формирует Markdown-отчёт со списком объектов; команды не выполняются.", sortOrder: 2)
         .Action(p => p.Report(), "Миграция", sortOrder: 1,
             description: "Открыть Markdown-отчёт со списком миграций")
@@ -41,6 +41,8 @@ builder.AddDashboardPanels(panels => panels
         .Input(p => p.Step, "Шаг", DashboardInputType.Int, sortOrder: 1)
         .Input(p => p.Enabled, "Активно", DashboardInputType.Bool, sortOrder: 2)
         .Input(p => p.Count, "Значение", DashboardInputType.ReadOnly, sortOrder: 3)
+        .Markdown(p => p.Summary, "Сводка", sortOrder: 4)
+        .Json(p => p.Snapshot, "Состояние", sortOrder: 5)
         .Action(p => p.Apply(), "Применить", sortOrder: 1)
         .Action(p => p.Reset(), "Сбросить", sortOrder: 2, requireConfirm: true,
             description: "Обнуляет значение счётчика app2")
@@ -55,6 +57,7 @@ builder.AddDashboardPanels(panels => panels
     .SearchPanel<ImportSearchPanel>("Импорт", order: 21,
         description: "Журнал импорта за выбранный период")
         .Label("Период импорта", sortOrder: 0)
+        .Markdown(p => p.Hint, "Подсказка", sortOrder: 0)
         .Input(p => p.DateFrom, "Дата с", DashboardInputType.Date, sortOrder: 1)
         .Input(p => p.DateTo, "Дата по", DashboardInputType.Date, sortOrder: 2)
         .Action(p => p.Find(), "Найти", sortOrder: 1)

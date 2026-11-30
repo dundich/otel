@@ -744,6 +744,23 @@ builder.AddDashboardPanels(panels => panels
 достаточно геттера, и при нажатии кнопок такое поле не отправляется обратно
 в приложение.
 
+Для длинных значений есть read-only viewer-поля:
+
+```csharp
+.Panel<MigrationPanel>("Миграции")
+    .Markdown(p => p.Warning, "Предупреждение", sortOrder: 1)
+    .Json(p => p.Snapshot, "Состояние", sortOrder: 2)
+```
+
+- `.Markdown(...)` — свойство рендерится Markdown-viewer;
+- `.Json(...)` — объект сериализуется в отформатированный JSON, строка
+  показывается как есть, рендерится JSON-viewer.
+
+Обоим полям достаточно геттера. В дескрипторе они приходят с
+`inputType: "markdown"` и `inputType: "json"`, не отправляются обратно в
+приложение и доступны всем видам панелей — `Panel<T>`, `SearchPanel<T>` и
+атрибутной регистрации (`[DashboardInput(..., DashboardInputType.Markdown)]`).
+
 Атрибуты — сахар: если классы размечены `[DashboardPanel]`/`[DashboardInput]`/
 `[DashboardAction]`, достаточно `builder.AddDashboardPanels<Program>()`
 (скан сборки) или `.ScanAssembly(typeof(Program).Assembly)` внутри билдера.
@@ -1092,7 +1109,9 @@ app1 — домен «собственный счётчик», одна пане
   счётчик этого приложения: `Step`/`Enabled`, «Применить», «Сбросить»
   с confirm. Тикает раз в секунду, как и счётчик app2. Метаданные заданы
   **атрибутами** (`[DashboardPanel]`/`[DashboardInput]`/`[DashboardAction]`),
-  регистрация — `builder.AddDashboardPanels<Program>()`.
+  регистрация — `builder.AddDashboardPanels<Program>()`. Read-only поля
+  «Сводка» и «Состояние» размечены как `DashboardInputType.Markdown` и
+  `DashboardInputType.Json`.
 
 Журнал сообщений (`MessageStore`, `POST/GET /api/messages`) остаётся API
 приложения, отдельной панели у него больше нет.
@@ -1113,11 +1132,15 @@ app2 — обычное приложение со своими панелями,
 «Значение» обновляется без кнопки «Обновить», а введённый «Шаг» не
 перезаписывается.
 
+Read-only поля **«Сводка»** и **«Состояние»** демонстрируют новые типы:
+`.Markdown(p => p.Summary, ...)` и `.Json(p => p.Snapshot, ...)`.
+
 Также у панели есть статические элементы: `Label`, `Info`, `Note`, `Warn`.
 
 Панель **«Миграции»** (`MigrationPanel`) показывает `Label` с информацией о
-последней миграции и текущей версии, громкий `Warn`-alert и кнопку
-**«Миграция»**. Кнопка возвращает большой Markdown-отчёт-заглушку:
+последней миграции и текущей версии, read-only Markdown-предупреждение
+(`.Markdown(p => p.Warning, ...)`) и кнопку **«Миграция»**. Кнопка возвращает
+большой Markdown-отчёт-заглушку:
 
 - PostgreSQL: таблицы, индексы, процедуры/функции, представления, права;
 - Elasticsearch: индексный шаблон, mapping, анализатор, alias/reindex, ILM;

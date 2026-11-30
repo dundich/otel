@@ -47,7 +47,7 @@
                     {
                         <div class="search-form">
                             <div class="search-query" @onkeydown="e => OnFieldKeyDown(e, selected)">
-                                @foreach (var field in selected.Panel.Fields)
+                                @foreach (var field in selected.Panel.Fields.Where(field => !IsViewField(field)))
                                 {
                                     <div class="search-field">
                                         <span class="search-field-label">@field.Label</span>
@@ -143,6 +143,17 @@
             <div class="search-content">
                 @if (Current is { } state)
                 {
+                    var viewFields = state.Panel.Fields.Where(IsViewField).ToList();
+                    @if (viewFields.Count > 0)
+                    {
+                        <div class="search-field-views">
+                            @foreach (var field in viewFields)
+                            {
+                                <PanelFieldView Field="field" Value="@GetText(state, field)" />
+                            }
+                        </div>
+                    }
+
                     <PanelElements Elements="state.Panel.Elements" />
 
                     <div class="search-results-header">

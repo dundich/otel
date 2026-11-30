@@ -15,6 +15,19 @@ public sealed class CounterPanel(CounterService counter, ILogger<CounterPanel> l
     /// <summary>Текущее значение счётчика — только для показа в панели.</summary>
     public long Count { get; set; }
 
+    /// <summary>Read-only Markdown-значение: дашборд рендерит его Markdown-viewer.</summary>
+    public string Summary =>
+        $"**Счётчик:** {counter.Count} · шаг {counter.Step} · " +
+        (counter.Enabled ? "активен" : "на паузе");
+
+    /// <summary>Read-only JSON-значение: объект сериализуется в JSON-viewer.</summary>
+    public object Snapshot => new
+    {
+        count = counter.Count,
+        step = counter.Step,
+        enabled = counter.Enabled
+    };
+
     // ВЫЗЫВАЕТСЯ ПРИ ПОЯВЛЕНИИ ПАНЕЛИ, а не по нажатию кнопок: каждый
     // GET /dashboard/panels (страница «Управление», «Обновить»). Здесь
     // актуальное состояние CounterService записывается в свойства формы.

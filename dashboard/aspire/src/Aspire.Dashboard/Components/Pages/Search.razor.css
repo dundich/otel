@@ -132,6 +132,14 @@
     scrollbar-gutter: stable;
 }
 
+/* Read-only Markdown/JSON-поля фильтра: показываем над результатами. */
+.search-field-views {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
 .search-results-header {
     display: flex;
     align-items: center;

@@ -90,6 +90,10 @@ public sealed class CallSearchPanel : DemoSearchPanel
 /// <summary>Example filter: import journal for a date range.</summary>
 public sealed class ImportSearchPanel : DemoSearchPanel
 {
+    /// <summary>Read-only Markdown-подсказка, показывается над результатами.</summary>
+    public string Hint =>
+        "Период — не более **31 дня**. Пустое значение берётся из текущей недели.";
+
     public DateOnly DateFrom { get; set; } = DateOnly.FromDateTime(DateTime.Today.AddDays(-7));
 
     public DateOnly DateTo { get; set; } = DateOnly.FromDateTime(DateTime.Today);

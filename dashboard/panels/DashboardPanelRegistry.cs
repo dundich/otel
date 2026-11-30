@@ -199,9 +199,9 @@ internal sealed class DashboardPanelRegistration
 
             switch (member)
             {
-                case PropertyInfo property when property.GetMethod is not null && IsReadOnly:
-                    // Read-only display: values are only read from the app, never
-                    // posted back, so a setter is optional.
+                case PropertyInfo property when property.GetMethod is not null && IsDisplayOnly:
+                    // Display-only values (readonly/markdown/json) are only read
+                    // from the app, never posted back, so a setter is optional.
                     Get = CompileGetter(property);
                     Set = null;
                     break;
@@ -216,13 +216,16 @@ internal sealed class DashboardPanelRegistration
                 case PropertyInfo property:
                     throw new InvalidOperationException(
                         $"Input '{property.Name}' must have a public getter and setter " +
-                        $"(use {nameof(DashboardInputType)}.{nameof(DashboardInputType.ReadOnly)} for display-only values).");
+                        $"(use {nameof(DashboardInputType)}.{nameof(DashboardInputType.ReadOnly)}, " +
+                        $"{nameof(DashboardInputType)}.{nameof(DashboardInputType.Markdown)} or " +
+                        $"{nameof(DashboardInputType)}.{nameof(DashboardInputType.Json)} for display-only values).");
                 default:
                     throw new InvalidOperationException($"Unsupported member '{member.Name}'.");
             }
         }
 
-        private bool IsReadOnly => InputType == nameof(DashboardInputType.ReadOnly).ToLowerInvariant();
+        // InputType holds the lower-case wire value of DashboardInputType.
+        private bool IsDisplayOnly => InputType is "readonly" or "markdown" or "json";
 
         // Reflection is used once here, at registration: the accessors are
         // compiled into delegates so requests never touch PropertyInfo.GetValue/SetValue.
@@ -303,6 +306,7 @@ internal sealed class DashboardPanelRegistration
 public sealed class DashboardPanelRegistry
 {
     private static readonly string AppVersion = GetAppVersion();
+    private static readonly JsonSerializerOptions IndentedJsonOptions = new() { WriteIndented = true };
     private readonly IServiceProvider _services;
     private readonly ILogger<DashboardPanelRegistry> _logger;
     private readonly IReadOnlyList<DashboardPanelRegistration> _panels;
@@ -465,7 +469,7 @@ public sealed class DashboardPanelRegistry
                 Order: field.SortOrder,
                 Placeholder: field.Placeholder,
                 Required: field.Required,
-                Value: FormatValue(field.Get(instance), field.ValueType)))
+                Value: FormatValue(field.Get(instance), field.ValueType, field.InputType)))
             .ToArray();
 
         var actions = registration.Actions
@@ -510,11 +514,18 @@ public sealed class DashboardPanelRegistry
         return version is null ? "0.0.0" : $"{version.Major}.{version.Minor}.{version.Build}";
     }
 
-    private static object? FormatValue(object? value, Type valueType)
+    private static object? FormatValue(object? value, Type valueType, string inputType)
     {
         if (value is null)
         {
             return null;
+        }
+
+        // JSON display: objects are sent as indented JSON; a string is treated
+        // as ready JSON and kept as-is.
+        if (inputType == nameof(DashboardInputType.Json).ToLowerInvariant() && value is not string)
+        {
+            return JsonSerializer.Serialize(value, IndentedJsonOptions);
         }
 
         var type = Nullable.GetUnderlyingType(valueType) ?? valueType;

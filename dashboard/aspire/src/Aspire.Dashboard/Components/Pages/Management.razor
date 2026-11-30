@@ -148,36 +148,46 @@
                                             <div class="management-fields">
                                                 @foreach (var field in state.Panel.Fields)
                                                 {
-                                                    <label class="management-field">
-                                                        <span>@field.Label</span>
-                                                        @if (field.InputType == "bool")
-                                                        {
-                                                            <span class="management-check">
-                                                                <input type="checkbox"
-                                                                       checked="@state.Bools.GetValueOrDefault(field.Name)"
-                                                                       @onchange="e => SetBool(state, field, e)" />
-                                                                <span>@(state.Bools.GetValueOrDefault(field.Name) ? Loc["CommonYes"] : Loc["CommonNo"])</span>
-                                                            </span>
-                                                        }
-                                                        else if (field.InputType == "readonly")
-                                                        {
-                                                            <input type="text"
-                                                                   class="management-readonly"
-                                                                   value="@state.Text.GetValueOrDefault(field.Name)"
-                                                                   readonly
-                                                                   tabindex="-1"
-                                                                   aria-readonly="true" />
-                                                        }
-                                                        else
-                                                        {
-                                                            <input type="@GetInputType(field)"
-                                                                   step="@GetStep(field)"
-                                                                   value="@state.Text.GetValueOrDefault(field.Name)"
-                                                                   placeholder="@field.Placeholder"
-                                                                   required="@field.Required"
-                                                                   @oninput="e => SetText(state, field, e)" />
-                                                        }
-                                                    </label>
+                                                    if (IsViewField(field))
+                                                    {
+                                                        <div class="management-field is-view">
+                                                            <PanelFieldView Field="field"
+                                                                            Value="@state.Text.GetValueOrDefault(field.Name)" />
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <label class="management-field">
+                                                            <span>@field.Label</span>
+                                                            @if (field.InputType == "bool")
+                                                            {
+                                                                <span class="management-check">
+                                                                    <input type="checkbox"
+                                                                           checked="@state.Bools.GetValueOrDefault(field.Name)"
+                                                                           @onchange="e => SetBool(state, field, e)" />
+                                                                    <span>@(state.Bools.GetValueOrDefault(field.Name) ? Loc["CommonYes"] : Loc["CommonNo"])</span>
+                                                                </span>
+                                                            }
+                                                            else if (field.InputType == "readonly")
+                                                            {
+                                                                <input type="text"
+                                                                       class="management-readonly"
+                                                                       value="@state.Text.GetValueOrDefault(field.Name)"
+                                                                       readonly
+                                                                       tabindex="-1"
+                                                                       aria-readonly="true" />
+                                                            }
+                                                            else
+                                                            {
+                                                                <input type="@GetInputType(field)"
+                                                                       step="@GetStep(field)"
+                                                                       value="@state.Text.GetValueOrDefault(field.Name)"
+                                                                       placeholder="@field.Placeholder"
+                                                                       required="@field.Required"
+                                                                       @oninput="e => SetText(state, field, e)" />
+                                                            }
+                                                        </label>
+                                                    }
                                                 }
                                             </div>
 

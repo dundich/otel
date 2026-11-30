@@ -1,0 +1,17 @@
+@using Aspire.Dashboard.Management
+@using Aspire.Dashboard.Model
+
+<div class="panel-field-view">
+    <div class="panel-field-view-label">@Field.Label</div>
+    <ContentViewer Content="@Content" />
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required FieldDto Field { get; set; }
+
+    [Parameter]
+    public string? Value { get; set; }
+
+    private DashboardContent Content => new(Value ?? string.Empty, Field.InputType);
+}

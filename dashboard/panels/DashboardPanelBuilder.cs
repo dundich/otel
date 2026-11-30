@@ -115,6 +115,28 @@ public sealed class DashboardPanelOf<T> where T : class, IDashboardPanel
     }
 
     /// <summary>
+    /// Read-only Markdown block: the property value is rendered by the Markdown
+    /// viewer in the panel body. Only a public getter is required; the value is
+    /// never posted back to the application.
+    /// </summary>
+    public DashboardPanelOf<T> Markdown(
+        Expression<Func<T, string?>> member,
+        string label,
+        int sortOrder = 0)
+        => AddDisplayField(member, label, DashboardInputType.Markdown, sortOrder);
+
+    /// <summary>
+    /// Read-only JSON block: the property value is rendered by the JSON viewer
+    /// in the panel body. Objects are serialized to indented JSON, a string is
+    /// shown as-is. Only a public getter is required.
+    /// </summary>
+    public DashboardPanelOf<T> Json(
+        Expression<Func<T, object?>> member,
+        string label,
+        int sortOrder = 0)
+        => AddDisplayField(member, label, DashboardInputType.Json, sortOrder);
+
+    /// <summary>
     /// Declares a button. Only the method name is used: the panel dispatches it
     /// in <see cref="IDashboardPanel.ExecuteAsync"/>, so the expression gives
     /// compile-time safety instead of a string.
@@ -224,6 +246,24 @@ public sealed class DashboardPanelOf<T> where T : class, IDashboardPanel
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
         _registration.AddElement(new DashboardPanelRegistration.ElementBinding(type, text, sortOrder));
+        return this;
+    }
+
+    private DashboardPanelOf<T> AddDisplayField<TValue>(
+        Expression<Func<T, TValue>> member,
+        string label,
+        DashboardInputType type,
+        int sortOrder)
+    {
+        var memberInfo = ResolveMember(member);
+        _registration.AddField(new DashboardPanelRegistration.FieldBinding(
+            memberInfo,
+            label,
+            type,
+            sortOrder,
+            placeholder: null,
+            required: false));
+
         return this;
     }
 

@@ -191,7 +191,7 @@ public partial class Search : ComponentBase, IDisposable
 
         foreach (var field in state.Panel.Fields)
         {
-            if (field.InputType == "readonly")
+            if (IsDisplayOnlyField(field))
             {
                 continue;
             }
@@ -236,7 +236,7 @@ public partial class Search : ComponentBase, IDisposable
 
         foreach (var field in state.Panel.Fields)
         {
-            if (field.InputType == "readonly")
+            if (IsDisplayOnlyField(field))
             {
                 continue;
             }
@@ -374,6 +374,14 @@ public partial class Search : ComponentBase, IDisposable
     private static void RemoveResult(FilterState state, SearchResultItem result)
         => state.Results.Remove(result);
 
+    /// <summary>Markdown and JSON fields are rendered by content viewers.</summary>
+    private static bool IsViewField(FieldDto field) =>
+        field.InputType is "markdown" or "json";
+
+    /// <summary>Fields that only display a value and are never posted back.</summary>
+    private static bool IsDisplayOnlyField(FieldDto field) =>
+        field.InputType is "readonly" or "markdown" or "json";
+
     private static string GetText(FilterState state, FieldDto field)
         => state.Text.GetValueOrDefault(field.Name) ?? string.Empty;
 
@@ -409,6 +417,11 @@ public partial class Search : ComponentBase, IDisposable
 
         foreach (var field in state.Panel.Fields)
         {
+            if (IsDisplayOnlyField(field))
+            {
+                continue;
+            }
+
             var value = field.InputType == "bool"
                 ? state.Bools.GetValueOrDefault(field.Name) ? Loc["CommonYes"] : Loc["CommonNo"]
                 : state.Text.GetValueOrDefault(field.Name);
@@ -432,7 +445,7 @@ public partial class Search : ComponentBase, IDisposable
 
         foreach (var field in state.Panel.Fields)
         {
-            if (field.InputType == "readonly")
+            if (IsDisplayOnlyField(field))
             {
                 continue;
             }

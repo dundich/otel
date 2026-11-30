@@ -446,7 +446,7 @@ public partial class Management : ComponentBase, IDisposable, IAsyncDisposable
 
         foreach (var field in panel.Fields)
         {
-            if (field.InputType != "readonly" && state.Edited.Contains(field.Name))
+            if (!IsDisplayOnlyField(field) && state.Edited.Contains(field.Name))
             {
                 continue;
             }
@@ -631,6 +631,14 @@ public partial class Management : ComponentBase, IDisposable, IAsyncDisposable
         }
     }
 
+    /// <summary>Markdown and JSON fields are rendered by content viewers.</summary>
+    private static bool IsViewField(FieldDto field) =>
+        field.InputType is "markdown" or "json";
+
+    /// <summary>Fields that only display a value and are never posted back.</summary>
+    private static bool IsDisplayOnlyField(FieldDto field) =>
+        field.InputType is "readonly" or "markdown" or "json";
+
     private static string GetInputType(FieldDto field) => field.InputType switch
     {
         "date" => "date",
@@ -725,7 +733,7 @@ public partial class Management : ComponentBase, IDisposable, IAsyncDisposable
 
         foreach (var field in state.Panel.Fields)
         {
-            if (field.InputType == "readonly")
+            if (IsDisplayOnlyField(field))
             {
                 // Display-only value: the app decides its own state.
                 continue;
