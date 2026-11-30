@@ -259,7 +259,7 @@
       </trans-unit>
       <trans-unit id="NavMenuTelemetrySourcesTab">
         <source>Telemetry sources</source>
-        <target state="new">Telemetry sources</target>
+        <target state="translated">Источники телеметрии</target>
         <note />
       </trans-unit>
       <trans-unit id="NavMenuTerminalsTab">
@@ -604,12 +604,12 @@
       </trans-unit>
       <trans-unit id="ResourcePaneTelemetryOnly">
         <source>Telemetry sources</source>
-        <target state="new">Telemetry sources</target>
+        <target state="translated">Источники телеметрии</target>
         <note />
       </trans-unit>
       <trans-unit id="ResourcePaneTelemetryOnlyGroup">
         <source>Telemetry sources</source>
-        <target state="new">Telemetry sources</target>
+        <target state="translated">Источники телеметрии</target>
         <note />
       </trans-unit>
       <trans-unit id="ResourcePaneUntaggedGroup">
@@ -669,22 +669,22 @@
       </trans-unit>
       <trans-unit id="TelemetryHeaderSelectedSources">
         <source>{0} sources selected</source>
-        <target state="new">{0} sources selected</target>
+        <target state="translated">Выбрано источников: {0}</target>
         <note />
       </trans-unit>
       <trans-unit id="TelemetryPaneCountPlural">
         <source>{0} telemetry sources</source>
-        <target state="new">{0} telemetry sources</target>
+        <target state="translated">Источников телеметрии: {0}</target>
         <note />
       </trans-unit>
       <trans-unit id="TelemetryPaneCountSingular">
         <source>{0} telemetry source</source>
-        <target state="new">{0} telemetry source</target>
+        <target state="translated">{0} источник телеметрии</target>
         <note />
       </trans-unit>
       <trans-unit id="TelemetryPaneNoSources">
         <source>No telemetry sources</source>
-        <target state="new">No telemetry sources</target>
+        <target state="translated">Нет источников телеметрии</target>
         <note />
       </trans-unit>
       <trans-unit id="TerminalsPageDescription">

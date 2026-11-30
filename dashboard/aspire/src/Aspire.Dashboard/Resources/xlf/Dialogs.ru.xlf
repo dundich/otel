@@ -770,7 +770,7 @@ aspire otel logs --dashboard-url {0}
       </trans-unit>
       <trans-unit id="HelpDialogGoToTelemetrySources">
         <source>Telemetry sources</source>
-        <target state="new">Telemetry sources</target>
+        <target state="translated">Источники телеметрии</target>
         <note />
       </trans-unit>
       <trans-unit id="HelpDialogGoToTerminals">
