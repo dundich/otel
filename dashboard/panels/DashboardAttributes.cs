@@ -29,6 +29,14 @@ public sealed class DashboardPanelAttribute(string title, int order = 0) : Attri
     public string? Group { get; init; }
 
     /// <summary>
+    /// Optional «Управление» sub-tab name. Panels with the same tab are shown
+    /// together and leave the group sections; a search panel with a tab also
+    /// leaves the «Поиск» page. Empty means the current behaviour: sections on
+    /// «Управление» or a filter entry on «Поиск».
+    /// </summary>
+    public string? Tab { get; init; }
+
+    /// <summary>
     /// Opt-in auto-render interval for attribute-declared panels. The dashboard
     /// re-reads the panel descriptor at this interval. Null/0 disables it.
     /// </summary>

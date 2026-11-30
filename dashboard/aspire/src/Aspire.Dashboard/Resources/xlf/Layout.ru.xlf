@@ -664,7 +664,7 @@
       </trans-unit>
       <trans-unit id="TelemetryHeaderAllSources">
         <source>All sources</source>
-        <target state="new">All sources</target>
+        <target state="translated">Все</target>
         <note />
       </trans-unit>
       <trans-unit id="TelemetryHeaderSelectedSources">

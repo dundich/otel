@@ -4,6 +4,7 @@
 using System.Collections.Concurrent;
 using Aspire.Dashboard.Components.Files;
 using Aspire.Dashboard.Extensions;
+using Aspire.Dashboard.Localization;
 using Aspire.Dashboard.Model;
 using Aspire.Dashboard.Otlp.Model;
 using Aspire.Dashboard.Otlp.Storage;
@@ -157,6 +158,9 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
 
     [Inject]
     public required IStringLocalizer<RaMonitorStrings> RaLoc { get; init; }
+
+    [Inject]
+    public required DashboardLabelService DashboardLabels { get; init; }
 
     [Inject]
     public required Microsoft.FluentUI.AspNetCore.Components.INotificationService ToastService { get; init; }
@@ -3030,16 +3034,21 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
             isVisible: DashboardClient.IsEnabled && !isTelemetryOnly);
         yield return CreateTab(ResourceTab.Terminal, TerminalLoc[nameof(TerminalStrings.TerminalTitle)], new Icons.Regular.Size20.WindowConsole(),
             isVisible: IsTabAvailable(ResourceTab.Terminal) || CurrentTab == ResourceTab.Terminal);
-        yield return CreateTab(ResourceTab.StructuredLogs, StructuredLogsLoc[nameof(Resources.StructuredLogs.StructuredLogsHeader)], new Icons.Regular.Size24.SlideTextSparkle(),
-            isVisible: true, errorCount);
-        yield return CreateTab(ResourceTab.Traces, Loc[nameof(Resources.Layout.NavMenuTracesTab)], new Icons.Regular.Size24.GanttChart(),
-            isVisible: true);
-        yield return CreateTab(ResourceTab.Metrics, Loc[nameof(Resources.Layout.NavMenuMetricsTab)], new Icons.Regular.Size24.ChartMultiple(),
-            isVisible: true);
-        yield return CreateTab(ResourceTab.Management, RaLoc["ManagementTitle"], new Icons.Regular.Size24.Settings(),
-            isVisible: true);
-        yield return CreateTab(ResourceTab.Search, RaLoc["SearchTitle"], new Icons.Regular.Size24.Search(),
-            isVisible: true);
+        yield return CreateTab(ResourceTab.StructuredLogs,
+            DashboardLabels.Resolve("StructuredLogs", StructuredLogsLoc[nameof(Resources.StructuredLogs.StructuredLogsHeader)]),
+            new Icons.Regular.Size24.SlideTextSparkle(), isVisible: true, errorCount);
+        yield return CreateTab(ResourceTab.Traces,
+            DashboardLabels.Resolve("Traces", Loc[nameof(Resources.Layout.NavMenuTracesTab)]),
+            new Icons.Regular.Size24.GanttChart(), isVisible: true);
+        yield return CreateTab(ResourceTab.Metrics,
+            DashboardLabels.Resolve("Metrics", Loc[nameof(Resources.Layout.NavMenuMetricsTab)]),
+            new Icons.Regular.Size24.ChartMultiple(), isVisible: true);
+        yield return CreateTab(ResourceTab.Management,
+            DashboardLabels.Resolve("Management", RaLoc["ManagementTitle"]),
+            new Icons.Regular.Size24.Settings(), isVisible: true);
+        yield return CreateTab(ResourceTab.Search,
+            DashboardLabels.Resolve("Search", RaLoc["SearchTitle"]),
+            new Icons.Regular.Size24.Search(), isVisible: true);
         if (FileBrowserRoots.Roots.Count > 0)
         {
             yield return CreateTab(ResourceTab.Files, FileBrowserRoots.Title, new Icons.Regular.Size24.Folder(),

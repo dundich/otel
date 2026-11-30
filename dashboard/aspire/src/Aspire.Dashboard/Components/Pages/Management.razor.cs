@@ -1,10 +1,13 @@
 using System.Globalization;
 using System.Text.Json;
 using Aspire.Dashboard.Components.Content;
+using Aspire.Dashboard.Localization;
 using Aspire.Dashboard.Management;
 using Aspire.Dashboard.Model;
 using Aspire.Dashboard.Resources;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Localization;
 using Microsoft.JSInterop;
 using MessageBarIntent = Microsoft.FluentUI.AspNetCore.Components.MessageBarIntent;
@@ -13,10 +16,13 @@ namespace Aspire.Dashboard.Components.Pages;
 
 public partial class Management : ComponentBase, IDisposable, IAsyncDisposable
 {
+    private const string PanelsTabKey = "\u001fpanels";
+
     private List<PanelState> _states = [];
     private readonly List<CancellationTokenSource> _refreshTokens = [];
     private PanelsResponse? _data;
     private string _selectedSource = string.Empty;
+    private string _selectedTab = string.Empty;
     private string? _loadError;
     private bool _loading;
     private bool _disposed;
@@ -33,6 +39,9 @@ public partial class Management : ComponentBase, IDisposable, IAsyncDisposable
     public required IStringLocalizer<RaMonitorStrings> Loc { get; init; }
 
     [Inject]
+    public required DashboardLabelService DashboardLabels { get; init; }
+
+    [Inject]
     public required INotificationService NotificationService { get; init; }
 
     [Inject]
@@ -40,6 +49,8 @@ public partial class Management : ComponentBase, IDisposable, IAsyncDisposable
 
     [Parameter]
     public string? ResourceName { get; set; }
+
+    private string PageLabel => DashboardLabels.Resolve("Management", Loc["ManagementTitle"]);
 
     private IEnumerable<string> Sources =>
         _data?.Sources.Select(source => source.Name) ?? [];
@@ -49,12 +60,141 @@ public partial class Management : ComponentBase, IDisposable, IAsyncDisposable
             ? _states
             : _states.Where(state => string.Equals(state.Source, _selectedSource, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>Panels that declare a tab and therefore leave the group sections.</summary>
+    private IEnumerable<PanelState> TabbedStates =>
+        VisibleStates.Where(state => !string.IsNullOrWhiteSpace(state.Panel.Tab));
+
+    private bool HasUntabbedStates =>
+        VisibleStates.Any(state => string.IsNullOrWhiteSpace(state.Panel.Tab));
+
+    /// <summary>The tab strip is shown only when at least one panel has a tab.</summary>
+    private bool ShowTabs => TabbedStates.Any();
+
+    /// <summary>
+    /// Tabs are scoped by kind: a regular panel and a search panel with the same
+    /// tab name are two different tabs.
+    /// </summary>
+    private static string GetPanelKind(PanelDto panel) =>
+        string.Equals(panel.Kind, "search", StringComparison.OrdinalIgnoreCase)
+            ? "search"
+            : "panel";
+
+    private static string GetTabKey(string kind, string name) =>
+        $"{kind}\u001f{name.Trim().ToLowerInvariant()}";
+
+    private static string GetStateTabKey(PanelState state) =>
+        string.IsNullOrWhiteSpace(state.Panel.Tab)
+            ? PanelsTabKey
+            : GetTabKey(GetPanelKind(state.Panel), state.Panel.Tab);
+
+    /// <summary>
+    /// Visible tabs in display order. The panel-only tab comes first and exists
+    /// only when some panels are not assigned to a custom tab.
+    /// </summary>
+    private List<PanelTabItem> Tabs
+    {
+        get
+        {
+            var tabs = new List<PanelTabItem>();
+            var index = 0;
+
+            if (HasUntabbedStates)
+            {
+                tabs.Add(new PanelTabItem(
+                    PanelsTabKey,
+                    string.Empty,
+                    "panel",
+                    $"management-tab-{index++}",
+                    DashboardLabels.Resolve("Panels", Loc["ManagementTabPanels"]),
+                    VisibleStates.Count(state => string.IsNullOrWhiteSpace(state.Panel.Tab)),
+                    IsDefault: true));
+            }
+
+            var customTabs = TabbedStates
+                .GroupBy(GetStateTabKey, StringComparer.OrdinalIgnoreCase)
+                .Select(group =>
+                {
+                    var first = group.First();
+                    return new
+                    {
+                        Key = group.Key,
+                        Name = first.Panel.Tab!.Trim(),
+                        Kind = GetPanelKind(first.Panel),
+                        Order = group.Min(state => state.Panel.Order),
+                        Count = group.Count()
+                    };
+                })
+                .OrderBy(tab => tab.Order)
+                .ThenBy(tab => tab.Name, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(tab => tab.Kind, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            // Two kinds can use the same tab name; the suffix keeps the tabs
+            // distinguishable without renaming the source data.
+            var duplicateNames = customTabs
+                .GroupBy(tab => tab.Name, StringComparer.OrdinalIgnoreCase)
+                .Where(group => group.Count() > 1)
+                .Select(group => group.Key)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var tab in customTabs)
+            {
+                var title = duplicateNames.Contains(tab.Name)
+                    ? $"{tab.Name} · {Loc[tab.Kind == "search" ? "ManagementKindSearch" : "ManagementKindPanel"]}"
+                    : tab.Name;
+
+                tabs.Add(new PanelTabItem(
+                    tab.Key,
+                    tab.Name,
+                    tab.Kind,
+                    $"management-tab-{index++}",
+                    title,
+                    tab.Count,
+                    IsDefault: false));
+            }
+
+            return tabs;
+        }
+    }
+
+    /// <summary>
+    /// Key of the active tab. Unknown or missing values fall back to the first
+    /// tab, so a removed tab in an old link never shows an empty page.
+    /// </summary>
+    private string ActiveTabKey
+    {
+        get
+        {
+            var tabs = Tabs;
+            if (tabs.Count == 0)
+            {
+                return PanelsTabKey;
+            }
+
+            var selected = tabs.FirstOrDefault(
+                    tab => string.Equals(tab.Key, _selectedTab, StringComparison.OrdinalIgnoreCase))
+                // Links created before kind scoping contain only the tab name.
+                ?? tabs.FirstOrDefault(
+                    tab => tab.Name.Length > 0 &&
+                           string.Equals(tab.Name, _selectedTab, StringComparison.OrdinalIgnoreCase));
+
+            return selected?.Key ?? tabs[0].Key;
+        }
+    }
+
+    private bool IsPanelsTab =>
+        string.Equals(ActiveTabKey, PanelsTabKey, StringComparison.Ordinal);
+
+    private IEnumerable<PanelState> ActiveStates =>
+        VisibleStates.Where(state =>
+            string.Equals(GetStateTabKey(state), ActiveTabKey, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>
     /// Panels grouped into sections. Group order follows the lowest panel order,
     /// so an explicit panel order also orders its section.
     /// </summary>
     private IEnumerable<PanelGroup> GroupedStates =>
-        VisibleStates
+        ActiveStates
             .GroupBy(state => GetGroup(state.Panel), StringComparer.OrdinalIgnoreCase)
             .Select(group => new PanelGroup(
                 group.Key,
@@ -69,8 +209,8 @@ public partial class Management : ComponentBase, IDisposable, IAsyncDisposable
         !string.IsNullOrWhiteSpace(panel.Group)
             ? panel.Group.Trim()
             : string.Equals(panel.Kind, "search", StringComparison.OrdinalIgnoreCase)
-                ? Loc["SearchDefaultGroup"]
-                : Loc["ManagementTitle"];
+                ? DashboardLabels.Resolve("SearchGroup", Loc["SearchDefaultGroup"])
+                : DashboardLabels.Resolve("ManagementGroup", PageLabel);
 
     /// <summary>
     /// Anchor id of a group section. Groups are indexed in the same order as
@@ -94,6 +234,12 @@ public partial class Management : ComponentBase, IDisposable, IAsyncDisposable
         return string.Format(CultureInfo.CurrentCulture, Loc[key], count);
     }
 
+    protected override void OnInitialized()
+    {
+        NavigationManager.LocationChanged += OnLocationChanged;
+        _selectedTab = ReadTabFromUrl();
+    }
+
     protected override Task OnInitializedAsync() => LoadAsync();
 
     protected override async Task OnParametersSetAsync()
@@ -104,6 +250,75 @@ public partial class Management : ComponentBase, IDisposable, IAsyncDisposable
         {
             await LoadAsync();
         }
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        var tab = ReadTab(new Uri(args.Location));
+
+        if (string.Equals(tab, _selectedTab, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _selectedTab = tab;
+        _groupNavSignature = null;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private string ReadTabFromUrl() =>
+        ReadTab(NavigationManager.ToAbsoluteUri(NavigationManager.Uri));
+
+    private static string ReadTab(Uri uri) =>
+        QueryHelpers.ParseQuery(uri.Query).TryGetValue("tab", out var value)
+            ? ParseTabValue(value.ToString())
+            : string.Empty;
+
+    /// <summary>
+    /// URL values are "kind:name". A value without the prefix is a link from
+    /// before kind scoping and is matched by name.
+    /// </summary>
+    private static string ParseTabValue(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return string.Empty;
+        }
+
+        var separator = value.IndexOf(':');
+        return separator <= 0 || separator == value.Length - 1
+            ? value
+            : GetTabKey(value[..separator], value[(separator + 1)..]);
+    }
+
+    private void OnTabChanged(Microsoft.FluentUI.AspNetCore.Components.FluentTab? changedTab)
+    {
+        var tab = Tabs.FirstOrDefault(
+            item => string.Equals(item.Id, changedTab?.Id, StringComparison.Ordinal));
+
+        if (tab is null)
+        {
+            return;
+        }
+
+        SelectTab(tab);
+    }
+
+    private void SelectTab(PanelTabItem tab)
+    {
+        if (string.Equals(tab.Key, ActiveTabKey, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _selectedTab = tab.Key;
+        _groupNavSignature = null;
+
+        var uri = tab.IsDefault
+            ? NavigationManager.GetUriWithQueryParameter("tab", (string?)null)
+            : NavigationManager.GetUriWithQueryParameter("tab", $"{tab.Kind}:{tab.Name}");
+
+        NavigationManager.NavigateTo(uri, replace: true);
     }
 
     private void OnFilterChanged(ChangeEventArgs args)
@@ -157,9 +372,10 @@ public partial class Management : ComponentBase, IDisposable, IAsyncDisposable
         {
             foreach (var panel in source.Panels)
             {
-                if (string.Equals(panel.Kind, "search", StringComparison.OrdinalIgnoreCase))
+                if (string.IsNullOrWhiteSpace(panel.Tab) &&
+                    string.Equals(panel.Kind, "search", StringComparison.OrdinalIgnoreCase))
                 {
-                    // Search panels belong to the «Поиск» tab.
+                    // Search panels without a tab belong to the «Поиск» page.
                     continue;
                 }
 
@@ -319,6 +535,7 @@ public partial class Management : ComponentBase, IDisposable, IAsyncDisposable
     public void Dispose()
     {
         _disposed = true;
+        NavigationManager.LocationChanged -= OnLocationChanged;
 
         foreach (var token in _refreshTokens)
         {
@@ -364,7 +581,7 @@ public partial class Management : ComponentBase, IDisposable, IAsyncDisposable
             $"/{Assets["Components/Pages/Management.razor.js"]}");
 
     private string BuildGroupNavSignature() =>
-        string.Join('\u001f', GroupedStates.Select(group => group.Title));
+        string.Join('\u001f', GroupedStates.Select(group => group.Title).Prepend(ActiveTabKey));
 
     private async Task SetExpandedAsync(bool expanded)
     {
@@ -573,6 +790,15 @@ public partial class Management : ComponentBase, IDisposable, IAsyncDisposable
         var text = content.Content.ReplaceLineEndings(" ").Trim();
         return text.Length <= 240 ? text : $"{text[..240]}…";
     }
+
+    private sealed record PanelTabItem(
+        string Key,
+        string Name,
+        string Kind,
+        string Id,
+        string Title,
+        int Count,
+        bool IsDefault);
 
     private sealed class PanelGroup(string title, List<PanelState> states)
     {

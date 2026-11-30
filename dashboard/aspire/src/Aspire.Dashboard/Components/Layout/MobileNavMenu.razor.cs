@@ -3,6 +3,7 @@
 
 using System.Text.RegularExpressions;
 using Aspire.Dashboard.Components.Files;
+using Aspire.Dashboard.Localization;
 using Aspire.Dashboard.Resources;
 using Aspire.Dashboard.Utils;
 using Microsoft.AspNetCore.Components;
@@ -62,6 +63,9 @@ public partial class MobileNavMenu : ComponentBase, IAsyncDisposable
 
     [Inject]
     public required IStringLocalizer<RaMonitorStrings> RaLoc { get; init; }
+
+    [Inject]
+    public required DashboardLabelService DashboardLabels { get; init; }
 
     [Inject]
     public required FileBrowserRootService FileBrowserRoots { get; init; }
@@ -169,7 +173,7 @@ public partial class MobileNavMenu : ComponentBase, IAsyncDisposable
         // dashboard tabs: on a narrow screen this menu is the page navigation.
         var structuredLogsUrl = DashboardUrls.StructuredLogsUrl();
         yield return new MobileNavMenuEntry(
-            StructuredLogsLoc[nameof(Resources.StructuredLogs.StructuredLogsHeader)],
+            DashboardLabels.Resolve("StructuredLogs", StructuredLogsLoc[nameof(Resources.StructuredLogs.StructuredLogsHeader)]),
             () => NavigateToAsync(structuredLogsUrl),
             DesktopNavMenu.StructuredLogsIcon(),
             ActiveIcon: DesktopNavMenu.StructuredLogsIcon(active: true),
@@ -178,7 +182,7 @@ public partial class MobileNavMenu : ComponentBase, IAsyncDisposable
 
         var tracesUrl = DashboardUrls.TracesUrl();
         yield return new MobileNavMenuEntry(
-            Loc[nameof(Resources.Layout.NavMenuTracesTab)],
+            DashboardLabels.Resolve("Traces", Loc[nameof(Resources.Layout.NavMenuTracesTab)]),
             () => NavigateToAsync(tracesUrl),
             DesktopNavMenu.TracesIcon(),
             ActiveIcon: DesktopNavMenu.TracesIcon(active: true),
@@ -187,7 +191,7 @@ public partial class MobileNavMenu : ComponentBase, IAsyncDisposable
 
         var metricsUrl = DashboardUrls.MetricsUrl();
         yield return new MobileNavMenuEntry(
-            Loc[nameof(Resources.Layout.NavMenuMetricsTab)],
+            DashboardLabels.Resolve("Metrics", Loc[nameof(Resources.Layout.NavMenuMetricsTab)]),
             () => NavigateToAsync(metricsUrl),
             DesktopNavMenu.MetricsIcon(),
             ActiveIcon: DesktopNavMenu.MetricsIcon(active: true),
@@ -196,7 +200,7 @@ public partial class MobileNavMenu : ComponentBase, IAsyncDisposable
 
         var managementUrl = DashboardUrls.ManagementUrl();
         yield return new MobileNavMenuEntry(
-            RaLoc["ManagementTitle"],
+            DashboardLabels.Resolve("Management", RaLoc["ManagementTitle"]),
             () => NavigateToAsync(managementUrl),
             new Icons.Regular.Size24.Settings(),
             ActiveIcon: new Icons.Filled.Size24.Settings(),
@@ -205,7 +209,7 @@ public partial class MobileNavMenu : ComponentBase, IAsyncDisposable
 
         var searchUrl = DashboardUrls.SearchUrl();
         yield return new MobileNavMenuEntry(
-            RaLoc["SearchTitle"],
+            DashboardLabels.Resolve("Search", RaLoc["SearchTitle"]),
             () => NavigateToAsync(searchUrl),
             new Icons.Regular.Size24.Search(),
             ActiveIcon: new Icons.Filled.Size24.Search(),

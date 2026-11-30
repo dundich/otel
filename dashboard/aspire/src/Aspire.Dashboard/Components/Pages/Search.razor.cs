@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using Aspire.Dashboard.Components.Content;
+using Aspire.Dashboard.Localization;
 using Aspire.Dashboard.Management;
 using Aspire.Dashboard.Model;
 using Aspire.Dashboard.Resources;
@@ -39,6 +40,11 @@ public partial class Search : ComponentBase, IDisposable
 
     [Inject]
     public required IStringLocalizer<RaMonitorStrings> Loc { get; init; }
+
+    [Inject]
+    public required DashboardLabelService DashboardLabels { get; init; }
+
+    private string PageLabel => DashboardLabels.Resolve("Search", Loc["SearchTitle"]);
 
     private FilterState? Current =>
         _filters.FirstOrDefault(filter => string.Equals(filter.Key, _selectedKey, StringComparison.Ordinal))
@@ -85,7 +91,16 @@ public partial class Search : ComponentBase, IDisposable
                         continue;
                     }
 
-                    _filters.Add(FilterState.Create(source, panel, Loc["SearchDefaultGroup"]));
+                    if (!string.IsNullOrWhiteSpace(panel.Tab))
+                    {
+                        // A search panel assigned to a tab lives on «Управление».
+                        continue;
+                    }
+
+                    _filters.Add(FilterState.Create(
+                        source,
+                        panel,
+                        DashboardLabels.Resolve("SearchGroup", Loc["SearchDefaultGroup"])));
                 }
             }
 

@@ -51,6 +51,9 @@ internal sealed class DashboardPanelRegistration
     /// <summary>Explicit section title; null means the kind default.</summary>
     public string? Group { get; private set; }
 
+    /// <summary>Optional «Управление» sub-tab; null means no tab.</summary>
+    public string? Tab { get; private set; }
+
     public string EffectiveGroup =>
         Group ?? (Kind == DashboardPanelKind.Search
             ? DashboardPanelKinds.DefaultSearchGroup
@@ -90,6 +93,12 @@ internal sealed class DashboardPanelRegistration
         Group = group.Trim();
     }
 
+    public void SetTab(string tab)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(tab);
+        Tab = tab.Trim();
+    }
+
     /// <summary>
     /// Attribute sugar: builds a registration from [DashboardPanel],
     /// [DashboardInput] and [DashboardAction].
@@ -116,6 +125,11 @@ internal sealed class DashboardPanelRegistration
         if (!string.IsNullOrWhiteSpace(attribute.Group))
         {
             registration.SetGroup(attribute.Group);
+        }
+
+        if (!string.IsNullOrWhiteSpace(attribute.Tab))
+        {
+            registration.SetTab(attribute.Tab);
         }
 
         var fields = panelType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
@@ -486,7 +500,8 @@ public sealed class DashboardPanelRegistry
             RefreshIntervalMs: registration.RefreshInterval is { } interval
                 ? (int)interval.TotalMilliseconds
                 : null,
-            Group: registration.EffectiveGroup);
+            Group: registration.EffectiveGroup,
+            Tab: registration.Tab ?? string.Empty);
     }
 
     private static string GetAppVersion()

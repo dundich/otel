@@ -46,7 +46,8 @@ public sealed record DashboardPanelDescriptor(
     IReadOnlyList<DashboardElementDescriptor> Elements,
     string Kind = DashboardPanelKinds.Panel,
     int? RefreshIntervalMs = null,
-    string Group = "");
+    string Group = "",
+    string Tab = "");
 
 /// <summary>
 /// Static element inside a panel body: plain label or an alert with information.

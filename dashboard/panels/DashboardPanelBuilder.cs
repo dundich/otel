@@ -209,6 +209,17 @@ public sealed class DashboardPanelOf<T> where T : class, IDashboardPanel
         return this;
     }
 
+    /// <summary>
+    /// Moves the panel to its own «Управление» sub-tab with the given name.
+    /// Panels with the same tab are shown together; the panel leaves the group
+    /// sections and, for a search panel, the «Поиск» page.
+    /// </summary>
+    public DashboardPanelOf<T> Tab(string tab)
+    {
+        _registration.SetTab(tab);
+        return this;
+    }
+
     private DashboardPanelOf<T> AddElement(string type, string text, int sortOrder)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);

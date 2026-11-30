@@ -237,6 +237,16 @@
         <target state="translated">Группы панелей</target>
         <note />
       </trans-unit>
+      <trans-unit id="ManagementKindPanel">
+        <source>panel</source>
+        <target state="translated">панель</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementKindSearch">
+        <source>search</source>
+        <target state="translated">поиск</target>
+        <note />
+      </trans-unit>
       <trans-unit id="ManagementLoadError">
         <source>Failed to load panels: {0}</source>
         <target state="translated">Не удалось загрузить панели: {0}</target>
@@ -280,6 +290,16 @@
       <trans-unit id="ManagementRefreshAria">
         <source>Refresh panels</source>
         <target state="translated">Обновить панели</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementTabPanels">
+        <source>Panels</source>
+        <target state="translated">Панели</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementTabsLandmark">
+        <source>Panel tabs</source>
+        <target state="translated">Вкладки панелей</target>
         <note />
       </trans-unit>
       <trans-unit id="ManagementTitle">

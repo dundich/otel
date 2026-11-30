@@ -30,6 +30,9 @@ public sealed class PanelDto
 
     /// <summary>Section title; null/empty for panels from older app versions.</summary>
     public string? Group { get; set; }
+
+    /// <summary>Optional «Управление» sub-tab; null/empty means no tab.</summary>
+    public string? Tab { get; set; }
     public List<FieldDto> Fields { get; set; } = [];
     public List<ActionDto> Actions { get; set; } = [];
     public List<ElementDto> Elements { get; set; } = [];

@@ -18,6 +18,7 @@ using Aspire.Dashboard.Components.Layout;
 using Aspire.Shared;
 using Aspire.Dashboard.Components.Pages;
 using Aspire.Dashboard.Configuration;
+using Aspire.Dashboard.Localization;
 using Aspire.Dashboard.Management;
 using Aspire.Dashboard.Model;
 using Aspire.Dashboard.Otlp;
@@ -387,6 +388,7 @@ public sealed class DashboardWebApplication : IAsyncDisposable
 
         builder.Services.TryAddSingleton<Aspire.Dashboard.Model.INotificationService, Aspire.Dashboard.Model.NotificationService>();
         builder.Services.TryAddSingleton<FileBrowserRootService>();
+        builder.Services.TryAddSingleton<DashboardLabelService>();
         builder.Services.TryAddSingleton<ContentViewerRegistry>();
         builder.Services.TryAddSingleton(TimeProvider.System);
         builder.Services.TryAddScoped<DashboardCommandExecutor>();

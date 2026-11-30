@@ -4,12 +4,12 @@
 
 @using Aspire.Dashboard.Components.Layout
 
-<PageTitle>@Loc["ManagementTitle"]</PageTitle>
+<PageTitle>@PageLabel</PageTitle>
 
 <div class="page-content-container">
     <AspirePageContentLayout>
         <PageTitleSection>
-            <h1 class="page-header">@Loc["ManagementTitle"]</h1>
+            <h1 class="page-header">@PageLabel</h1>
         </PageTitleSection>
 
         <ToolbarSection>
@@ -62,6 +62,34 @@
                 var groups = GroupedStates.ToList();
             }
 
+            <div class="management-page">
+            @if (ShowTabs)
+            {
+                var tabs = Tabs;
+                var activeTabId = tabs.FirstOrDefault(
+                    tab => string.Equals(tab.Key, ActiveTabKey, StringComparison.OrdinalIgnoreCase))?.Id;
+
+                <div class="management-tabs-nav">
+                    <FluentTabs Class="aspire-content-tabs management-tabs"
+                                ActiveTabId="@activeTabId"
+                                ActiveTabChanged="OnTabChanged"
+                                aria-label="@Loc["ManagementTabsLandmark"]"
+                                Size="null">
+                        @foreach (var tab in tabs)
+                        {
+                            <FluentTab HeaderClass="tab-label"
+                                       Id="@tab.Id"
+                                       Header="@tab.Title"
+                                       IconStart="@(tab.IsDefault
+                                           ? new Icons.Regular.Size24.Board()
+                                           : tab.Kind == "search"
+                                               ? new Icons.Regular.Size24.Search()
+                                               : new Icons.Regular.Size24.AppGeneric())" />
+                        }
+                    </FluentTabs>
+                </div>
+            }
+
             <div class="management-layout">
                 <div class="management-content">
                     @if (_loading)
@@ -88,7 +116,10 @@
                     @for (var i = 0; i < groups.Count; i++)
                     {
                         var group = groups[i];
-                        <details class="management-group" id="@GroupAnchor(i)" open @key="group.Title">
+                        // В собственной вкладке панели уже сгруппированы вкладкой:
+                        // единственную секцию не подписываем повторно.
+                        var isBareTab = !IsPanelsTab && groups.Count == 1;
+                        <details class="management-group @(isBareTab ? "is-bare" : null)" id="@GroupAnchor(i)" open @key="group.Title">
                             <summary>
                                 <span class="management-group-title">@group.Title</span>
                                 <span class="management-group-count">@PanelCount(group.States.Count)</span>
@@ -215,6 +246,7 @@
                         </ol>
                     </nav>
                 }
+            </div>
             </div>
         </MainSection>
     </AspirePageContentLayout>
