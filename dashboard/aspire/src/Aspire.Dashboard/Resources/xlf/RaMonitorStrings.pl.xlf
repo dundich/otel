@@ -1,0 +1,392 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+  <file datatype="xml" source-language="en" target-language="pl" original="../RaMonitorStrings.resx">
+    <body>
+      <trans-unit id="CommonBack">
+        <source>Back</source>
+        <target state="new">Back</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonClear">
+        <source>Clear</source>
+        <target state="new">Clear</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonClose">
+        <source>Close</source>
+        <target state="new">Close</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonDownload">
+        <source>Download</source>
+        <target state="new">Download</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonFind">
+        <source>Find</source>
+        <target state="new">Find</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonNo">
+        <source>No</source>
+        <target state="new">No</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonOpen">
+        <source>Open</source>
+        <target state="new">Open</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonPublicUrlLabel">
+        <source>Public: </source>
+        <target state="new">Public: </target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonRefresh">
+        <source>Refresh</source>
+        <target state="new">Refresh</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonYes">
+        <source>Yes</source>
+        <target state="new">Yes</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesBack">
+        <source>Back</source>
+        <target state="new">Back</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesBinary">
+        <source>The file contains binary data.</source>
+        <target state="new">The file contains binary data.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesClear">
+        <source>Clear</source>
+        <target state="new">Clear</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesDirectoryNotFound">
+        <source>Directory not found: {0}</source>
+        <target state="new">Directory not found: {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesDownload">
+        <source>Download</source>
+        <target state="new">Download</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesFileNotFound">
+        <source>File not found.</source>
+        <target state="new">File not found.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesFindTitle">
+        <source>Find (Enter)</source>
+        <target state="new">Find (Enter)</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesFolder">
+        <source>Folder</source>
+        <target state="new">Folder</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesGoRoot">
+        <source>Go to root</source>
+        <target state="new">Go to root</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesGoRootTitle">
+        <source>Go to root (Home)</source>
+        <target state="new">Go to root (Home)</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesIconColumnAria">
+        <source>Icon</source>
+        <target state="new">Icon</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesInvalidUtf8">
+        <source>The file is not valid UTF-8.</source>
+        <target state="new">The file is not valid UTF-8.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesMaskAria">
+        <source>File mask</source>
+        <target state="new">File mask</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesNotConfigured">
+        <source>Files are not configured. Set Dashboard:Files:Roots.</source>
+        <target state="new">Files are not configured. Set Dashboard:Files:Roots.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesOpen">
+        <source>Open</source>
+        <target state="new">Open</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesPathOutsideRoot">
+        <source>The path is outside the allowed root.</source>
+        <target state="new">The path is outside the allowed root.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesPreview">
+        <source>Preview</source>
+        <target state="new">Preview</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesPreviewLandmark">
+        <source>File preview</source>
+        <target state="new">File preview</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesPreviewTextOnly">
+        <source>Preview is available only for text files up to 5 MB.</source>
+        <target state="new">Preview is available only for text files up to 5 MB.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesReading">
+        <source>Reading file…</source>
+        <target state="new">Reading file…</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesRootNotConfigured">
+        <source>Files root “{0}” is not configured. Check Dashboard:Files:Roots.</source>
+        <target state="new">Files root “{0}” is not configured. Check Dashboard:Files:Roots.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesRootSelectAria">
+        <source>Files root</source>
+        <target state="new">Files root</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesTitle">
+        <source>Files</source>
+        <target state="new">Files</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesUp">
+        <source>Up</source>
+        <target state="new">Up</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementActionsLandmark">
+        <source>Panel actions</source>
+        <target state="new">Panel actions</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementAllApplications">
+        <source>All applications</source>
+        <target state="new">All applications</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementApplicationFilterAria">
+        <source>Filter by application</source>
+        <target state="new">Filter by application</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementApplicationLabel">
+        <source>Application</source>
+        <target state="new">Application</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementCollapseAll">
+        <source>Collapse all</source>
+        <target state="new">Collapse all</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementCollapseAllAria">
+        <source>Collapse all panels</source>
+        <target state="new">Collapse all panels</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementDone">
+        <source>Done</source>
+        <target state="new">Done</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementError">
+        <source>Error</source>
+        <target state="new">Error</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementErrorFormat">
+        <source>Error: {0}</source>
+        <target state="new">Error: {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementExpandAll">
+        <source>Expand all</source>
+        <target state="new">Expand all</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementExpandAllAria">
+        <source>Expand all panels</source>
+        <target state="new">Expand all panels</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementGroups">
+        <source>Groups</source>
+        <target state="new">Groups</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementGroupsLandmark">
+        <source>Panel groups</source>
+        <target state="new">Panel groups</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementLoadError">
+        <source>Failed to load panels: {0}</source>
+        <target state="new">Failed to load panels: {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementLoadErrorHint">
+        <source>Check that the source applications are available (Management:Sources).</source>
+        <target state="new">Check that the source applications are available (Management:Sources).</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementLoading">
+        <source>Loading panels…</source>
+        <target state="new">Loading panels…</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementNoPanels">
+        <source>No panels found.</source>
+        <target state="new">No panels found.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementNoSourcePanels">
+        <source>Application {0} has no panels.</source>
+        <target state="new">Application {0} has no panels.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementPanelCountFew">
+        <source>{0} panels</source>
+        <target state="new">{0} panels</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementPanelCountMany">
+        <source>{0} panels</source>
+        <target state="new">{0} panels</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementPanelCountOne">
+        <source>{0} panel</source>
+        <target state="new">{0} panel</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementRefreshAria">
+        <source>Refresh panels</source>
+        <target state="new">Refresh panels</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementTitle">
+        <source>Management</source>
+        <target state="new">Management</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementToolbarLandmark">
+        <source>Panel management</source>
+        <target state="new">Panel management</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchClearAll">
+        <source>Clear all</source>
+        <target state="new">Clear all</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchCloseResult">
+        <source>Close answer</source>
+        <target state="new">Close answer</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchCloseResultTitle">
+        <source>Close</source>
+        <target state="new">Close</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchDefaultFind">
+        <source>Find</source>
+        <target state="new">Find</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchDefaultGroup">
+        <source>Find</source>
+        <target state="new">Find</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchDurationMilliseconds">
+        <source>{0} ms</source>
+        <target state="new">{0} ms</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchDurationSeconds">
+        <source>{0} s</source>
+        <target state="new">{0} s</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchEmptyPrompt">
+        <source>Set the filter parameters and press “{0}”.</source>
+        <target state="new">Set the filter parameters and press “{0}”.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchEmptyPromptResults">
+        <source>Answers appear here, newest first.</source>
+        <target state="new">Answers appear here, newest first.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchFilterAria">
+        <source>Search filter</source>
+        <target state="new">Search filter</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchFilterLabel">
+        <source>Filter</source>
+        <target state="new">Filter</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchLoadError">
+        <source>Failed to load filters: {0}</source>
+        <target state="new">Failed to load filters: {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchLoadingFilters">
+        <source>Loading filters…</source>
+        <target state="new">Loading filters…</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchNoPanels">
+        <source>No search panels found.</source>
+        <target state="new">No search panels found.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchNoPanelsHint">
+        <source>Register them in an application with</source>
+        <target state="new">Register them in an application with</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchResetTooltip">
+        <source>Reset filter values</source>
+        <target state="new">Reset filter values</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchResultsLabel">
+        <source>Results:</source>
+        <target state="new">Results:</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchTitle">
+        <source>Search</source>
+        <target state="new">Search</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchToolbarLandmark">
+        <source>Search filters</source>
+        <target state="new">Search filters</target>
+        <note />
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

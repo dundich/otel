@@ -4,8 +4,10 @@ using System.Text;
 using Aspire.Dashboard.Components.Files;
 using Aspire.Dashboard.Components.Content;
 using Aspire.Dashboard.Model;
+using Aspire.Dashboard.Resources;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.Localization;
 using Microsoft.FluentUI.AspNetCore.Components;
 using Icons = Microsoft.FluentUI.AspNetCore.Components.Icons;
 
@@ -44,6 +46,9 @@ public partial class FileBrowser : ComponentBase
     [Inject]
     public required NavigationManager NavigationManager { get; init; }
 
+    [Inject]
+    public required IStringLocalizer<RaMonitorStrings> Loc { get; init; }
+
     private string Title => Tabs.Title;
 
     private IReadOnlyList<FileBrowserRoot> Roots => Tabs.Roots;
@@ -78,7 +83,7 @@ public partial class FileBrowser : ComponentBase
                 _root = null;
                 _selectedRoot = null;
                 _entries = [];
-                _error = "Файлы не настроены. Укажите Dashboard:Files:Roots.";
+                _error = Loc["FilesNotConfigured"];
                 return;
             }
 
@@ -92,7 +97,7 @@ public partial class FileBrowser : ComponentBase
             _root = null;
             _selectedRoot = null;
             _entries = [];
-            _error = $"Корень файлов «{Slug}» не настроен. Проверьте Dashboard:Files:Roots.";
+            _error = Loc["FilesRootNotConfigured", Slug];
             return;
         }
 
@@ -115,13 +120,13 @@ public partial class FileBrowser : ComponentBase
         var fullPath = FileBrowserPath.Resolve(_root.RootPath, _relativePath);
         if (fullPath is null)
         {
-            _error = "Путь выходит за пределы разрешённого корня.";
+            _error = Loc["FilesPathOutsideRoot"];
             return;
         }
 
         if (!Directory.Exists(fullPath))
         {
-            _error = $"Директория не найдена: {fullPath}";
+            _error = Loc["FilesDirectoryNotFound", fullPath];
             return;
         }
 
@@ -133,7 +138,7 @@ public partial class FileBrowser : ComponentBase
             var directories = directory.GetDirectories()
                 .Where(d => Matches(d.Name, masks))
                 .OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
-                .Select(d => CreateEntry(d.Name, GetRelativePath(d.Name), true, 0, d.LastWriteTimeUtc, "Папка"));
+                .Select(d => CreateEntry(d.Name, GetRelativePath(d.Name), true, 0, d.LastWriteTimeUtc, Loc["FilesFolder"]));
 
             var files = directory.GetFiles()
                 .Where(f => Matches(f.Name, masks))
@@ -236,6 +241,9 @@ public partial class FileBrowser : ComponentBase
         Navigate(root, index < 0 ? string.Empty : _relativePath[..index]);
     }
 
+    private void SetMask(string? value)
+        => _mask = value ?? string.Empty;
+
     private void ApplyMask()
     {
         _appliedMask = string.IsNullOrWhiteSpace(_mask) ? "*" : _mask.Trim();
@@ -278,13 +286,13 @@ public partial class FileBrowser : ComponentBase
         var fullPath = FileBrowserPath.Resolve(_root.RootPath, entry.RelativePath);
         if (fullPath is null || !File.Exists(fullPath))
         {
-            _error = "Файл не найден.";
+            _error = Loc["FilesFileNotFound"];
             return;
         }
 
         if (!IsPreviewable(entry))
         {
-            _error = "Просмотр доступен только для текстовых файлов до 5 МБ.";
+            _error = Loc["FilesPreviewTextOnly"];
             return;
         }
 
@@ -307,7 +315,7 @@ public partial class FileBrowser : ComponentBase
 
             if (bytes.AsSpan().IndexOf((byte)0) >= 0)
             {
-                _error = "Файл содержит двоичные данные.";
+                _error = Loc["FilesBinary"];
                 return;
             }
 
@@ -323,7 +331,7 @@ public partial class FileBrowser : ComponentBase
             }
 
             _error = ex is DecoderFallbackException
-                ? "Файл не является корректным UTF-8."
+                ? Loc["FilesInvalidUtf8"]
                 : ex.Message;
         }
         finally

@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CommonYes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="CommonNo" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="CommonClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="CommonOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="CommonDownload" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="CommonBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="CommonFind" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="CommonClear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="CommonRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="CommonPublicUrlLabel" xml:space="preserve">
+    <value>Public: </value>
+  </data>
+  <data name="ManagementTitle" xml:space="preserve">
+    <value>Management</value>
+  </data>
+  <data name="ManagementToolbarLandmark" xml:space="preserve">
+    <value>Panel management</value>
+  </data>
+  <data name="ManagementActionsLandmark" xml:space="preserve">
+    <value>Panel actions</value>
+  </data>
+  <data name="ManagementApplicationLabel" xml:space="preserve">
+    <value>Application</value>
+  </data>
+  <data name="ManagementApplicationFilterAria" xml:space="preserve">
+    <value>Filter by application</value>
+  </data>
+  <data name="ManagementAllApplications" xml:space="preserve">
+    <value>All applications</value>
+  </data>
+  <data name="ManagementCollapseAll" xml:space="preserve">
+    <value>Collapse all</value>
+  </data>
+  <data name="ManagementCollapseAllAria" xml:space="preserve">
+    <value>Collapse all panels</value>
+  </data>
+  <data name="ManagementExpandAll" xml:space="preserve">
+    <value>Expand all</value>
+  </data>
+  <data name="ManagementExpandAllAria" xml:space="preserve">
+    <value>Expand all panels</value>
+  </data>
+  <data name="ManagementRefreshAria" xml:space="preserve">
+    <value>Refresh panels</value>
+  </data>
+  <data name="ManagementLoading" xml:space="preserve">
+    <value>Loading panels…</value>
+  </data>
+  <data name="ManagementLoadError" xml:space="preserve">
+    <value>Failed to load panels: {0}</value>
+  </data>
+  <data name="ManagementLoadErrorHint" xml:space="preserve">
+    <value>Check that the source applications are available (Management:Sources).</value>
+  </data>
+  <data name="ManagementNoPanels" xml:space="preserve">
+    <value>No panels found.</value>
+  </data>
+  <data name="ManagementNoSourcePanels" xml:space="preserve">
+    <value>Application {0} has no panels.</value>
+  </data>
+  <data name="ManagementGroups" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="ManagementGroupsLandmark" xml:space="preserve">
+    <value>Panel groups</value>
+  </data>
+  <data name="ManagementPanelCountOne" xml:space="preserve">
+    <value>{0} panel</value>
+  </data>
+  <data name="ManagementPanelCountFew" xml:space="preserve">
+    <value>{0} panels</value>
+  </data>
+  <data name="ManagementPanelCountMany" xml:space="preserve">
+    <value>{0} panels</value>
+  </data>
+  <data name="ManagementDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="ManagementError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="ManagementErrorFormat" xml:space="preserve">
+    <value>Error: {0}</value>
+  </data>
+  <data name="SearchTitle" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="SearchToolbarLandmark" xml:space="preserve">
+    <value>Search filters</value>
+  </data>
+  <data name="SearchFilterLabel" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="SearchFilterAria" xml:space="preserve">
+    <value>Search filter</value>
+  </data>
+  <data name="SearchLoadingFilters" xml:space="preserve">
+    <value>Loading filters…</value>
+  </data>
+  <data name="SearchLoadError" xml:space="preserve">
+    <value>Failed to load filters: {0}</value>
+  </data>
+  <data name="SearchNoPanels" xml:space="preserve">
+    <value>No search panels found.</value>
+  </data>
+  <data name="SearchNoPanelsHint" xml:space="preserve">
+    <value>Register them in an application with</value>
+  </data>
+  <data name="SearchResetTooltip" xml:space="preserve">
+    <value>Reset filter values</value>
+  </data>
+  <data name="SearchEmptyPrompt" xml:space="preserve">
+    <value>Set the filter parameters and press “{0}”.</value>
+  </data>
+  <data name="SearchEmptyPromptResults" xml:space="preserve">
+    <value>Answers appear here, newest first.</value>
+  </data>
+  <data name="SearchResultsLabel" xml:space="preserve">
+    <value>Results:</value>
+  </data>
+  <data name="SearchClearAll" xml:space="preserve">
+    <value>Clear all</value>
+  </data>
+  <data name="SearchCloseResult" xml:space="preserve">
+    <value>Close answer</value>
+  </data>
+  <data name="SearchCloseResultTitle" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="SearchDurationMilliseconds" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
+  <data name="SearchDurationSeconds" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="SearchDefaultFind" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="SearchDefaultGroup" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="FilesTitle" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="FilesRootSelectAria" xml:space="preserve">
+    <value>Files root</value>
+  </data>
+  <data name="FilesGoRoot" xml:space="preserve">
+    <value>Go to root</value>
+  </data>
+  <data name="FilesGoRootTitle" xml:space="preserve">
+    <value>Go to root (Home)</value>
+  </data>
+  <data name="FilesUp" xml:space="preserve">
+    <value>Up</value>
+  </data>
+  <data name="FilesMaskAria" xml:space="preserve">
+    <value>File mask</value>
+  </data>
+  <data name="FilesFindTitle" xml:space="preserve">
+    <value>Find (Enter)</value>
+  </data>
+  <data name="FilesClear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="FilesPreviewLandmark" xml:space="preserve">
+    <value>File preview</value>
+  </data>
+  <data name="FilesBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="FilesDownload" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="FilesIconColumnAria" xml:space="preserve">
+    <value>Icon</value>
+  </data>
+  <data name="FilesOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="FilesPreview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="FilesFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="FilesNotConfigured" xml:space="preserve">
+    <value>Files are not configured. Set Dashboard:Files:Roots.</value>
+  </data>
+  <data name="FilesRootNotConfigured" xml:space="preserve">
+    <value>Files root “{0}” is not configured. Check Dashboard:Files:Roots.</value>
+  </data>
+  <data name="FilesPathOutsideRoot" xml:space="preserve">
+    <value>The path is outside the allowed root.</value>
+  </data>
+  <data name="FilesDirectoryNotFound" xml:space="preserve">
+    <value>Directory not found: {0}</value>
+  </data>
+  <data name="FilesFileNotFound" xml:space="preserve">
+    <value>File not found.</value>
+  </data>
+  <data name="FilesPreviewTextOnly" xml:space="preserve">
+    <value>Preview is available only for text files up to 5 MB.</value>
+  </data>
+  <data name="FilesBinary" xml:space="preserve">
+    <value>The file contains binary data.</value>
+  </data>
+  <data name="FilesInvalidUtf8" xml:space="preserve">
+    <value>The file is not valid UTF-8.</value>
+  </data>
+  <data name="FilesReading" xml:space="preserve">
+    <value>Reading file…</value>
+  </data>
+</root>

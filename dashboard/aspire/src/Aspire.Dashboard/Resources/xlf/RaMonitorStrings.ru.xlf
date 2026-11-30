@@ -1,0 +1,392 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+  <file datatype="xml" source-language="en" target-language="ru" original="../RaMonitorStrings.resx">
+    <body>
+      <trans-unit id="CommonBack">
+        <source>Back</source>
+        <target state="translated">Назад</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonClear">
+        <source>Clear</source>
+        <target state="translated">Очистить</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonClose">
+        <source>Close</source>
+        <target state="translated">Закрыть</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonDownload">
+        <source>Download</source>
+        <target state="translated">Скачать</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonFind">
+        <source>Find</source>
+        <target state="translated">Найти</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonNo">
+        <source>No</source>
+        <target state="translated">Нет</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonOpen">
+        <source>Open</source>
+        <target state="translated">Открыть</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonPublicUrlLabel">
+        <source>Public: </source>
+        <target state="translated">Public: </target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonRefresh">
+        <source>Refresh</source>
+        <target state="translated">Обновить</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CommonYes">
+        <source>Yes</source>
+        <target state="translated">Да</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesBack">
+        <source>Back</source>
+        <target state="translated">Назад</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesBinary">
+        <source>The file contains binary data.</source>
+        <target state="translated">Файл содержит двоичные данные.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesClear">
+        <source>Clear</source>
+        <target state="translated">Очистить</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesDirectoryNotFound">
+        <source>Directory not found: {0}</source>
+        <target state="translated">Директория не найдена: {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesDownload">
+        <source>Download</source>
+        <target state="translated">Скачать</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesFileNotFound">
+        <source>File not found.</source>
+        <target state="translated">Файл не найден.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesFindTitle">
+        <source>Find (Enter)</source>
+        <target state="translated">Найти (Enter)</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesFolder">
+        <source>Folder</source>
+        <target state="translated">Папка</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesGoRoot">
+        <source>Go to root</source>
+        <target state="translated">В корень</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesGoRootTitle">
+        <source>Go to root (Home)</source>
+        <target state="translated">В корень (Home)</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesIconColumnAria">
+        <source>Icon</source>
+        <target state="translated">Иконка</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesInvalidUtf8">
+        <source>The file is not valid UTF-8.</source>
+        <target state="translated">Файл не является корректным UTF-8.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesMaskAria">
+        <source>File mask</source>
+        <target state="translated">Маска файлов</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesNotConfigured">
+        <source>Files are not configured. Set Dashboard:Files:Roots.</source>
+        <target state="translated">Файлы не настроены. Укажите Dashboard:Files:Roots.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesOpen">
+        <source>Open</source>
+        <target state="translated">Открыть</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesPathOutsideRoot">
+        <source>The path is outside the allowed root.</source>
+        <target state="translated">Путь выходит за пределы разрешённого корня.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesPreview">
+        <source>Preview</source>
+        <target state="translated">Просмотр</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesPreviewLandmark">
+        <source>File preview</source>
+        <target state="translated">Просмотр файла</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesPreviewTextOnly">
+        <source>Preview is available only for text files up to 5 MB.</source>
+        <target state="translated">Просмотр доступен только для текстовых файлов до 5 МБ.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesReading">
+        <source>Reading file…</source>
+        <target state="translated">Чтение файла…</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesRootNotConfigured">
+        <source>Files root “{0}” is not configured. Check Dashboard:Files:Roots.</source>
+        <target state="translated">Корень файлов «{0}» не настроен. Проверьте Dashboard:Files:Roots.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesRootSelectAria">
+        <source>Files root</source>
+        <target state="translated">Корень файлов</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesTitle">
+        <source>Files</source>
+        <target state="translated">Файлы</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FilesUp">
+        <source>Up</source>
+        <target state="translated">Вверх</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementActionsLandmark">
+        <source>Panel actions</source>
+        <target state="translated">Действия с панелями</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementAllApplications">
+        <source>All applications</source>
+        <target state="translated">Все приложения</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementApplicationFilterAria">
+        <source>Filter by application</source>
+        <target state="translated">Фильтр по приложению</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementApplicationLabel">
+        <source>Application</source>
+        <target state="translated">Приложение</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementCollapseAll">
+        <source>Collapse all</source>
+        <target state="translated">Свернуть все</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementCollapseAllAria">
+        <source>Collapse all panels</source>
+        <target state="translated">Свернуть все панели</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementDone">
+        <source>Done</source>
+        <target state="translated">Готово</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementError">
+        <source>Error</source>
+        <target state="translated">Ошибка</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementErrorFormat">
+        <source>Error: {0}</source>
+        <target state="translated">Ошибка: {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementExpandAll">
+        <source>Expand all</source>
+        <target state="translated">Развернуть все</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementExpandAllAria">
+        <source>Expand all panels</source>
+        <target state="translated">Развернуть все панели</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementGroups">
+        <source>Groups</source>
+        <target state="translated">Группы</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementGroupsLandmark">
+        <source>Panel groups</source>
+        <target state="translated">Группы панелей</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementLoadError">
+        <source>Failed to load panels: {0}</source>
+        <target state="translated">Не удалось загрузить панели: {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementLoadErrorHint">
+        <source>Check that the source applications are available (Management:Sources).</source>
+        <target state="translated">Проверьте, что приложения-источники доступны (Management:Sources).</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementLoading">
+        <source>Loading panels…</source>
+        <target state="translated">Загрузка панелей…</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementNoPanels">
+        <source>No panels found.</source>
+        <target state="translated">Панели не найдены.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementNoSourcePanels">
+        <source>Application {0} has no panels.</source>
+        <target state="translated">У приложения {0} нет панелей.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementPanelCountFew">
+        <source>{0} panels</source>
+        <target state="translated">{0} панели</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementPanelCountMany">
+        <source>{0} panels</source>
+        <target state="translated">{0} панелей</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementPanelCountOne">
+        <source>{0} panel</source>
+        <target state="translated">{0} панель</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementRefreshAria">
+        <source>Refresh panels</source>
+        <target state="translated">Обновить панели</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementTitle">
+        <source>Management</source>
+        <target state="translated">Управление</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ManagementToolbarLandmark">
+        <source>Panel management</source>
+        <target state="translated">Управление панелями</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchClearAll">
+        <source>Clear all</source>
+        <target state="translated">Очистить все</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchCloseResult">
+        <source>Close answer</source>
+        <target state="translated">Закрыть ответ</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchCloseResultTitle">
+        <source>Close</source>
+        <target state="translated">Закрыть</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchDefaultFind">
+        <source>Find</source>
+        <target state="translated">Найти</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchDefaultGroup">
+        <source>Find</source>
+        <target state="translated">Найти</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchDurationMilliseconds">
+        <source>{0} ms</source>
+        <target state="translated">{0} мс</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchDurationSeconds">
+        <source>{0} s</source>
+        <target state="translated">{0} с</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchEmptyPrompt">
+        <source>Set the filter parameters and press “{0}”.</source>
+        <target state="translated">Задайте параметры фильтра и нажмите «{0}».</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchEmptyPromptResults">
+        <source>Answers appear here, newest first.</source>
+        <target state="translated">Ответы появятся здесь, новые сверху.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchFilterAria">
+        <source>Search filter</source>
+        <target state="translated">Поисковый фильтр</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchFilterLabel">
+        <source>Filter</source>
+        <target state="translated">Фильтр</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchLoadError">
+        <source>Failed to load filters: {0}</source>
+        <target state="translated">Не удалось загрузить фильтры: {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchLoadingFilters">
+        <source>Loading filters…</source>
+        <target state="translated">Загрузка фильтров…</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchNoPanels">
+        <source>No search panels found.</source>
+        <target state="translated">Поисковые панели не найдены.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchNoPanelsHint">
+        <source>Register them in an application with</source>
+        <target state="translated">Зарегистрируйте их в приложении через</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchResetTooltip">
+        <source>Reset filter values</source>
+        <target state="translated">Вернуть значения фильтра</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchResultsLabel">
+        <source>Results:</source>
+        <target state="translated">Результаты:</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchTitle">
+        <source>Search</source>
+        <target state="translated">Поиск</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SearchToolbarLandmark">
+        <source>Search filters</source>
+        <target state="translated">Поисковые фильтры</target>
+        <note />
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

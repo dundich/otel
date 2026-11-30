@@ -198,6 +198,17 @@ public sealed class DashboardPanelOf<T> where T : class, IDashboardPanel
         return AutoRefresh(TimeSpan.FromSeconds(seconds));
     }
 
+    /// <summary>
+    /// Section title on the «Управление»/«Поиск» page. Panels with the same
+    /// group are shown together; without it, regular panels use «Управление»
+    /// and search panels use «Найти».
+    /// </summary>
+    public DashboardPanelOf<T> Group(string group)
+    {
+        _registration.SetGroup(group);
+        return this;
+    }
+
     private DashboardPanelOf<T> AddElement(string type, string text, int sortOrder)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);

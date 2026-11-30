@@ -4,112 +4,135 @@
 @using Aspire.Dashboard.Components.Controls
 @using Aspire.Dashboard.Components.Layout
 
-<PageTitle>Поиск</PageTitle>
+<PageTitle>@Loc["SearchTitle"]</PageTitle>
 
 <div class="page-content-container">
     <AspirePageContentLayout>
         <PageTitleSection>
-            <h1 class="page-header">Поиск</h1>
+            <h1 class="page-header">@Loc["SearchTitle"]</h1>
         </PageTitleSection>
 
         <ToolbarSection>
-            <div class="search-toolbar" role="toolbar" aria-label="Поисковые фильтры">
+            <div class="search-toolbar" role="toolbar" aria-label="@Loc["SearchToolbarLandmark"]">
                 @if (_loading)
                 {
-                    <span class="search-muted">Загрузка фильтров…</span>
+                    <span class="search-muted">@Loc["SearchLoadingFilters"]</span>
                 }
                 else if (_loadError is not null)
                 {
-                    <span class="search-error">Не удалось загрузить фильтры: @_loadError</span>
+                    <span class="search-error">@Loc["SearchLoadError", _loadError]</span>
                 }
                 else if (_filters.Count == 0)
                 {
-                    <span class="search-muted">Поисковые панели не найдены.</span>
+                    <span class="search-muted">@Loc["SearchNoPanels"]</span>
                 }
                 else
                 {
                     <label class="search-filter-select">
-                        <span>Фильтр</span>
-                        <select value="@_selectedKey" @onchange="OnFilterChanged" aria-label="Поисковый фильтр">
-                            @foreach (var filter in _filters)
+                        <span>@Loc["SearchFilterLabel"]</span>
+                        <select value="@_selectedKey" @onchange="OnFilterChanged" aria-label="@Loc["SearchFilterAria"]">
+                            @foreach (var group in FilterGroups)
                             {
-                                <option value="@filter.Key">@filter.DisplayName</option>
+                                <optgroup label="@group.Key">
+                                    @foreach (var filter in group)
+                                    {
+                                        <option value="@filter.Key">@filter.DisplayName</option>
+                                    }
+                                </optgroup>
                             }
                         </select>
                     </label>
 
                     @if (Current is { } selected)
                     {
-                        <div class="search-query">
-                            @foreach (var field in selected.Panel.Fields)
-                            {
-                                <label class="search-field">
-                                    <span>@field.Label</span>
-                                    @if (field.InputType == "bool")
-                                    {
-                                        <input type="checkbox"
-                                               checked="@selected.Bools.GetValueOrDefault(field.Name)"
-                                               @onchange="e => SetBool(selected, field, e)" />
-                                    }
-                                    else if (field.InputType == "readonly")
-                                    {
-                                        <input type="text"
-                                               value="@selected.Text.GetValueOrDefault(field.Name)"
-                                               readonly
-                                               tabindex="-1" />
-                                    }
-                                    else
-                                    {
-                                        <input type="@GetInputType(field)"
-                                               step="@GetStep(field)"
-                                               value="@selected.Text.GetValueOrDefault(field.Name)"
-                                               placeholder="@field.Placeholder"
-                                               required="@field.Required"
-                                               @oninput="e => SetText(selected, field, e)"
-                                               @onkeydown="e => OnFieldKeyDown(e, selected)" />
-                                    }
-                                </label>
-                            }
-                        </div>
+                        <div class="search-form">
+                            <div class="search-query" @onkeydown="e => OnFieldKeyDown(e, selected)">
+                                @foreach (var field in selected.Panel.Fields)
+                                {
+                                    <div class="search-field">
+                                        <span class="search-field-label">@field.Label</span>
+                                        @if (field.InputType == "bool")
+                                        {
+                                            <FluentCheckbox Value="@selected.Bools.GetValueOrDefault(field.Name)"
+                                                            ValueChanged="value => SetBool(selected, field, value)"
+                                                            Label="@(selected.Bools.GetValueOrDefault(field.Name) ? Loc["CommonYes"] : Loc["CommonNo"])" />
+                                        }
+                                        else if (field.InputType == "readonly")
+                                        {
+                                            <FluentTextInput Value="@GetText(selected, field)"
+                                                             Disabled="true"
+                                                             AriaLabel="@field.Label" />
+                                        }
+                                        else if (field.InputType == "date")
+                                        {
+                                            <FluentDatePicker TValue="DateTime?"
+                                                              Value="@GetDate(selected, field)"
+                                                              ValueChanged="value => SetDate(selected, field, value)"
+                                                              Placeholder="@field.Placeholder"
+                                                              AriaLabel="@field.Label" />
+                                        }
+                                        else
+                                        {
+                                            <FluentTextInput Value="@GetText(selected, field)"
+                                                             ValueChanged="value => SetText(selected, field, value)"
+                                                             TextInputType="@GetTextInputType(field)"
+                                                             Placeholder="@field.Placeholder"
+                                                             AriaLabel="@field.Label"
+                                                             Immediate="true"
+                                                             ImmediateDelay="@FluentUIExtensions.InputDelay"
+                                                             AutoComplete="off">
+                                                <StartTemplate>
+                                                    @if (GetTextInputType(field) == TextInputType.Search)
+                                                    {
+                                                        <FluentIcon Icon="Icons.Regular.Size16.Search" Color="Color.Primary" />
+                                                    }
+                                                </StartTemplate>
+                                            </FluentTextInput>
+                                        }
+                                    </div>
+                                }
+                            </div>
 
-                        <div class="search-buttons">
-                            @if (selected.FindAction is { } find)
-                            {
-                                <button type="button"
-                                        class="search-button search-button-primary"
-                                        disabled="@selected.Busy"
-                                        title="@find.Description"
-                                        @onclick="() => RunActionAsync(selected, find)">
-                                    @if (selected.Busy && string.Equals(selected.RunningAction, find.Name, StringComparison.OrdinalIgnoreCase))
-                                    {
-                                        <BusySpinner />
-                                    }
-                                    <span>@find.Label</span>
-                                </button>
-                            }
+                            <div class="search-buttons">
+                                @if (selected.FindAction is { } find)
+                                {
+                                    <FluentButton Appearance="ButtonAppearance.Default"
+                                                  Class="toolbar-button"
+                                                  Title="@find.Description"
+                                                  Disabled="@selected.Busy"
+                                                  OnClick="() => RunActionAsync(selected, find)">
+                                        @if (selected.Busy && string.Equals(selected.RunningAction, find.Name, StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <BusySpinner />
+                                        }
+                                        <span>@find.Label</span>
+                                    </FluentButton>
+                                }
 
-                            <button type="button"
-                                    class="search-button"
-                                    disabled="@selected.Busy"
-                                    title="Вернуть значения фильтра"
-                                    @onclick="() => ResetFilter(selected)">
-                                Сброс
-                            </button>
+                                <FluentButton Appearance="ButtonAppearance.Default"
+                                              Class="toolbar-button"
+                                              IconOnly="true"
+                                              Title="@Loc["SearchResetTooltip"]"
+                                              aria-label="@Loc["SearchResetTooltip"]"
+                                              Disabled="@selected.Busy"
+                                              OnClick="() => ResetFilter(selected)">
+                                    <FluentIcon Icon="Icons.Regular.Size20.Dismiss" Color="Color.Custom" CustomColor="currentColor" />
+                                </FluentButton>
 
-                            @foreach (var action in selected.ExtraActions)
-                            {
-                                <button type="button"
-                                        class="search-button"
-                                        disabled="@selected.Busy"
-                                        title="@action.Description"
-                                        @onclick="() => RunActionAsync(selected, action)">
-                                    @if (selected.Busy && string.Equals(selected.RunningAction, action.Name, StringComparison.OrdinalIgnoreCase))
-                                    {
-                                        <BusySpinner />
-                                    }
-                                    <span>@action.Label</span>
-                                </button>
-                            }
+                                @foreach (var action in selected.ExtraActions)
+                                {
+                                    <FluentButton Appearance="ButtonAppearance.Default"
+                                                  Title="@action.Description"
+                                                  Disabled="@selected.Busy"
+                                                  OnClick="() => RunActionAsync(selected, action)">
+                                        @if (selected.Busy && string.Equals(selected.RunningAction, action.Name, StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <BusySpinner />
+                                        }
+                                        <span>@action.Label</span>
+                                    </FluentButton>
+                                }
+                            </div>
                         </div>
                     }
                 }
@@ -123,20 +146,20 @@
                     <PanelElements Elements="state.Panel.Elements" />
 
                     <div class="search-results-header">
-                        <span>Результаты: <strong>@state.Results.Count</strong></span>
+                        <span>@Loc["SearchResultsLabel"] <strong>@state.Results.Count</strong></span>
                         <button type="button"
                                 class="search-button search-button-small"
                                 disabled="@(state.Results.Count == 0)"
                                 @onclick="() => ClearResults(state)">
-                            Очистить все
+                            @Loc["SearchClearAll"]
                         </button>
                     </div>
 
                     @if (state.Results.Count == 0)
                     {
                         <p class="search-muted">
-                            Задайте параметры фильтра и нажмите «@(state.FindAction?.Label ?? "Найти")».
-                            Ответы появятся здесь, новые сверху.
+                            @Loc["SearchEmptyPrompt", state.FindAction?.Label ?? Loc["CommonFind"]]
+                            @Loc["SearchEmptyPromptResults"]
                         </p>
                     }
                     else
@@ -154,8 +177,8 @@
                                         <span class="search-result-source">@result.Source</span>
                                         <button type="button"
                                                 class="search-result-close"
-                                                title="Закрыть"
-                                                aria-label="Закрыть ответ"
+                                                title="@Loc["SearchCloseResultTitle"]"
+                                                aria-label="@Loc["SearchCloseResult"]"
                                                 @onclick="() => RemoveResult(state, result)">×</button>
                                     </header>
 
@@ -187,7 +210,7 @@
                 else if (!_loading && _loadError is null && _filters.Count == 0)
                 {
                     <p class="search-muted">
-                        Нет поисковых панелей. Зарегистрируйте их в приложении через
+                        @Loc["SearchNoPanels"] @Loc["SearchNoPanelsHint"]
                         <code>SearchPanel&lt;T&gt;(...)</code>.
                     </p>
                 }

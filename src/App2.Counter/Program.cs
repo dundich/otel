@@ -25,12 +25,14 @@ var appVersion = typeof(MigrationPanel).Assembly.GetName().Version is { } versio
 builder.AddDashboardPanels(panels => panels
     .Panel<MigrationPanel>("Миграции", order: 1,
         description: "Пример отчёта по миграциям PostgreSQL и Elasticsearch")
+        .Group("База данных")
         .Label($"Последняя миграция: 2026.11.26-01 · 2026-11-26 18:00 · Текущая версия: {appVersion}", sortOrder: 0)
         .Warn("ВНИМАНИЕ: миграция меняет схему PostgreSQL и mapping Elasticsearch. Сделайте резервную копию и согласуйте окно работ.", sortOrder: 1)
         .Info("Кнопка «Миграция» формирует Markdown-отчёт со списком объектов; команды не выполняются.", sortOrder: 2)
         .Action(p => p.Report(), "Миграция", sortOrder: 1,
             description: "Открыть Markdown-отчёт со списком миграций")
     .Panel<CounterPanel>("Счётчик app2", order: 10, description: "Настройки счётчика app2")
+        .Group("Счётчики")
         .AutoRefresh(TimeSpan.FromSeconds(1))
         .Label("Живой счётчик приложения app2", sortOrder: 0)
         .Info("Значение обновляется каждую секунду.", sortOrder: 1)
@@ -58,6 +60,7 @@ builder.AddDashboardPanels(panels => panels
         .Action(p => p.Find(), "Найти", sortOrder: 1)
     .SearchPanel<InvoiceSearchPanel>("Накладная", order: 22,
         description: "Поиск накладной по номеру")
+        .Group("Документы")
         .Input(p => p.Number, "Номер", DashboardInputType.Text, sortOrder: 1,
             placeholder: "НК-1042", required: true)
         .Action(p => p.Find(), "Найти", sortOrder: 1));

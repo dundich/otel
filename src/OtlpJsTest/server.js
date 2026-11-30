@@ -20,6 +20,7 @@ const panel = () => ({
   description: 'Минимальный JavaScript app',
   order: 12,
   kind: 'panel',
+  group: 'Управление',
   refreshIntervalMs: 1000,
   elements: [{ type: 'label', text: 'все будет Js', order: 0 }],
   fields: [{

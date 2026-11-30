@@ -9,6 +9,21 @@
     min-width: 170px;
 }
 
+/* Кнопки тулбара — в стиле Metrics: FluentButton + toolbar-button, 32 px. */
+.file-toolbar ::deep fluent-button.toolbar-button {
+    height: 32px;
+}
+
+.file-toolbar ::deep fluent-button.toolbar-button[icon-only] {
+    width: 32px;
+    min-width: 32px;
+    padding-inline: 0;
+}
+
+.file-toolbar ::deep fluent-button.toolbar-button:not([icon-only]) {
+    padding-inline: 10px;
+}
+
 .file-button {
     padding: 6px 11px;
     border: 1px solid var(--colorNeutralStroke1);
@@ -25,7 +40,8 @@
     align-items: center;
     justify-content: center;
     width: 32px;
-    padding: 6px 0;
+    height: 32px;
+    padding: 0;
 }
 
 .file-button:hover {
@@ -48,15 +64,13 @@
     white-space: nowrap;
 }
 
-.file-mask {
+.file-mask-field {
     min-width: 180px;
-    padding: 6px 9px;
-    border: 1px solid var(--colorNeutralStroke1);
-    border-radius: 6px;
-    background: var(--colorNeutralBackground1);
-    color: var(--colorNeutralForeground1);
-    font: inherit;
-    font-size: 13px;
+}
+
+/* Поле маски — Fluent-поле с иконкой поиска, как строка фильтра на «Поиске». */
+.file-mask-field ::deep fluent-text-input {
+    width: 220px;
 }
 
 .file-browser {

@@ -27,6 +27,9 @@ public sealed class PanelDto
     public int Order { get; set; }
     public int? RefreshIntervalMs { get; set; }
     public string Kind { get; set; } = "panel";
+
+    /// <summary>Section title; null/empty for panels from older app versions.</summary>
+    public string? Group { get; set; }
     public List<FieldDto> Fields { get; set; } = [];
     public List<ActionDto> Actions { get; set; } = [];
     public List<ElementDto> Elements { get; set; } = [];

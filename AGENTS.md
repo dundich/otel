@@ -239,6 +239,7 @@ POST /dashboard/panels/{panelId}/actions/{actionName}
 Ключевые поля дескриптора:
 
 - `kind` — `panel` или `search`;
+- `group` — секция на «Управлении»/«Поиске» (по умолчанию `Управление` или `Найти`);
 - `elements` — `label`, `note`, `info`, `warn`;
 - `refreshIntervalMs` — опциональный таймер автообновления;
 - `actions` — кнопки, выполняются через `IDashboardPanel.ExecuteAsync`.
@@ -288,6 +289,21 @@ read-only поля и поля, которые пользователь ещё �
 - Документация и UI — на русском. При изменении поведения обновлять
   `README.md`, `dashboard/README.md`, `docs/di.md` и при необходимости
   `docs/presentation.md`.
+- **Локализация — через ресурсы, без хардкода.** Все пользовательские строки
+  дашборда обязаны быть в `.resx`:
+  - кастомные экраны (`Management`, `Search`, `Files`, вкладки, мобильное
+    меню) — `dashboard/aspire/src/Aspire.Dashboard/Resources/RaMonitorStrings.resx`;
+  - chrome Aspire — существующие `Resources/*.resx`.
+  Нейтральный `.resx` — **английский источник**, `ru` — основной обязательный
+  перевод; остальные 13 локалей — по мере необходимости.
+  Новый ключ: правка `.resx` → `dotnet msbuild
+  src/Aspire.Dashboard/Aspire.Dashboard.csproj -t:UpdateXlf` → перевод в
+  `Resources/xlf/<Resource>.ru.xlf` (`state="translated"`). Сборка падает при
+  рассинхроне resx/xlf (`ErrorOnOutOfDateXlf=true`).
+  Запрещены русские (и любые пользовательские) литералы в `.razor`/`.cs`;
+  используйте `IStringLocalizer<RaMonitorStrings>` и плейсхолдеры `{0}`.
+  Строки, приходящие из приложений (label/group панелей), — данные, а не
+  ресурсы дашборда; их локализует приложение-источник.
 - Скриншоты презентации лежат в `docs/presentation/`; ссылки в Markdown
   должны быть относительными, чтобы работать на GitHub.
 

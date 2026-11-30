@@ -47,6 +47,14 @@ internal sealed class DashboardPanelRegistration
     public string? Description { get; }
     public DashboardPanelKind Kind { get; }
     public TimeSpan? RefreshInterval { get; set; }
+
+    /// <summary>Explicit section title; null means the kind default.</summary>
+    public string? Group { get; private set; }
+
+    public string EffectiveGroup =>
+        Group ?? (Kind == DashboardPanelKind.Search
+            ? DashboardPanelKinds.DefaultSearchGroup
+            : DashboardPanelKinds.DefaultGroup);
     public IReadOnlyList<FieldBinding> Fields => _fields;
     public IReadOnlyList<ActionBinding> Actions => _actions;
     public IReadOnlyList<ElementBinding> Elements => _elements;
@@ -76,6 +84,12 @@ internal sealed class DashboardPanelRegistration
 
     public void AddElement(ElementBinding element) => _elements.Add(element);
 
+    public void SetGroup(string group)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(group);
+        Group = group.Trim();
+    }
+
     /// <summary>
     /// Attribute sugar: builds a registration from [DashboardPanel],
     /// [DashboardInput] and [DashboardAction].
@@ -97,6 +111,11 @@ internal sealed class DashboardPanelRegistration
         if (attribute.AutoRefreshSeconds is > 0 and var seconds)
         {
             registration.RefreshInterval = TimeSpan.FromSeconds(seconds);
+        }
+
+        if (!string.IsNullOrWhiteSpace(attribute.Group))
+        {
+            registration.SetGroup(attribute.Group);
         }
 
         var fields = panelType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
@@ -466,7 +485,8 @@ public sealed class DashboardPanelRegistry
             Kind: DashboardPanelKinds.ToWireValue(registration.Kind),
             RefreshIntervalMs: registration.RefreshInterval is { } interval
                 ? (int)interval.TotalMilliseconds
-                : null);
+                : null,
+            Group: registration.EffectiveGroup);
     }
 
     private static string GetAppVersion()

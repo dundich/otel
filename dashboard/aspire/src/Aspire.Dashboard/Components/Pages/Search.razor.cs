@@ -3,10 +3,13 @@ using System.Globalization;
 using Aspire.Dashboard.Components.Content;
 using Aspire.Dashboard.Management;
 using Aspire.Dashboard.Model;
+using Aspire.Dashboard.Resources;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Localization;
+using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.JSInterop;
 
 namespace Aspire.Dashboard.Components.Pages;
@@ -33,6 +36,9 @@ public partial class Search : ComponentBase, IDisposable
 
     [Inject]
     public required IJSRuntime JS { get; init; }
+
+    [Inject]
+    public required IStringLocalizer<RaMonitorStrings> Loc { get; init; }
 
     private FilterState? Current =>
         _filters.FirstOrDefault(filter => string.Equals(filter.Key, _selectedKey, StringComparison.Ordinal))
@@ -79,9 +85,11 @@ public partial class Search : ComponentBase, IDisposable
                         continue;
                     }
 
-                    _filters.Add(FilterState.Create(source, panel));
+                    _filters.Add(FilterState.Create(source, panel, Loc["SearchDefaultGroup"]));
                 }
             }
+
+            SortFilters();
 
             if (_filters.Count > 0 &&
                 !_filters.Any(filter => string.Equals(filter.Key, _selectedKey, StringComparison.Ordinal)))
@@ -104,6 +112,47 @@ public partial class Search : ComponentBase, IDisposable
         _selectedKey = args.Value?.ToString() ?? string.Empty;
         UpdateUrl(replace: false);
     }
+
+    /// <summary>
+    /// Filters are ordered by group, then by panel order, source and title. The
+    /// group order follows the lowest panel order inside it, so the first group
+    /// is the one with the earliest panel.
+    /// </summary>
+    private void SortFilters()
+    {
+        var groupOrder = _filters
+            .GroupBy(filter => filter.Group, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.Min(filter => filter.Panel.Order), StringComparer.OrdinalIgnoreCase);
+
+        _filters.Sort((left, right) =>
+        {
+            var comparison = groupOrder[left.Group].CompareTo(groupOrder[right.Group]);
+            if (comparison != 0)
+            {
+                return comparison;
+            }
+
+            comparison = string.Compare(left.Group, right.Group, StringComparison.OrdinalIgnoreCase);
+            if (comparison != 0)
+            {
+                return comparison;
+            }
+
+            comparison = left.Panel.Order.CompareTo(right.Panel.Order);
+            if (comparison != 0)
+            {
+                return comparison;
+            }
+
+            comparison = string.Compare(left.Source, right.Source, StringComparison.OrdinalIgnoreCase);
+            return comparison != 0
+                ? comparison
+                : string.Compare(left.Panel.Title, right.Panel.Title, StringComparison.OrdinalIgnoreCase);
+        });
+    }
+
+    private IEnumerable<IGrouping<string, FilterState>> FilterGroups =>
+        _filters.GroupBy(filter => filter.Group, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Restores the selected filter and input values from the query string:
@@ -247,6 +296,7 @@ public partial class Search : ComponentBase, IDisposable
                     state.Source,
                     startedAt,
                     stopwatch.Elapsed,
+                    FormatDuration(stopwatch.Elapsed),
                     parameters,
                     tooltip,
                     outcome.Result.ToDashboardContent(),
@@ -259,6 +309,7 @@ public partial class Search : ComponentBase, IDisposable
                     state.Source,
                     startedAt,
                     stopwatch.Elapsed,
+                    FormatDuration(stopwatch.Elapsed),
                     parameters,
                     tooltip,
                     null,
@@ -273,6 +324,7 @@ public partial class Search : ComponentBase, IDisposable
                 state.Source,
                 startedAt,
                 stopwatch.Elapsed,
+                FormatDuration(stopwatch.Elapsed),
                 parameters,
                 tooltip,
                 null,
@@ -307,34 +359,43 @@ public partial class Search : ComponentBase, IDisposable
     private static void RemoveResult(FilterState state, SearchResultItem result)
         => state.Results.Remove(result);
 
-    private static void SetText(FilterState state, FieldDto field, ChangeEventArgs args)
-        => state.Text[field.Name] = args.Value?.ToString() ?? string.Empty;
+    private static string GetText(FilterState state, FieldDto field)
+        => state.Text.GetValueOrDefault(field.Name) ?? string.Empty;
 
-    private static void SetBool(FilterState state, FieldDto field, ChangeEventArgs args)
-        => state.Bools[field.Name] = args.Value is bool value && value;
+    private static void SetText(FilterState state, FieldDto field, string? value)
+        => state.Text[field.Name] = value ?? string.Empty;
 
-    private static string GetInputType(FieldDto field) => field.InputType switch
+    private static void SetBool(FilterState state, FieldDto field, bool value)
+        => state.Bools[field.Name] = value;
+
+    private static DateTime? GetDate(FilterState state, FieldDto field)
+        => DateTime.TryParseExact(
+            state.Text.GetValueOrDefault(field.Name),
+            "yyyy-MM-dd",
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.None,
+            out var value)
+            ? value
+            : null;
+
+    private static void SetDate(FilterState state, FieldDto field, DateTime? value)
+        => state.Text[field.Name] = value?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty;
+
+    private static TextInputType GetTextInputType(FieldDto field) => field.InputType switch
     {
-        "date" => "date",
-        "int" or "number" => "number",
-        _ => "text"
+        "int" or "number" => TextInputType.Number,
+        "text" => TextInputType.Search,
+        _ => TextInputType.Text
     };
 
-    private static string GetStep(FieldDto field) => field.InputType switch
-    {
-        "int" => "1",
-        "number" => "any",
-        _ => "any"
-    };
-
-    private static List<RequestParameter> SnapshotParameters(FilterState state)
+    private List<RequestParameter> SnapshotParameters(FilterState state)
     {
         var parameters = new List<RequestParameter>(state.Panel.Fields.Count);
 
         foreach (var field in state.Panel.Fields)
         {
             var value = field.InputType == "bool"
-                ? state.Bools.GetValueOrDefault(field.Name) ? "Да" : "Нет"
+                ? state.Bools.GetValueOrDefault(field.Name) ? Loc["CommonYes"] : Loc["CommonNo"]
                 : state.Text.GetValueOrDefault(field.Name);
 
             parameters.Add(new RequestParameter(
@@ -344,6 +405,11 @@ public partial class Search : ComponentBase, IDisposable
 
         return parameters;
     }
+
+    private string FormatDuration(TimeSpan duration) =>
+        duration.TotalMilliseconds < 1000
+            ? Loc["SearchDurationMilliseconds", (int)duration.TotalMilliseconds]
+            : Loc["SearchDurationSeconds", duration.TotalSeconds.ToString("0.00", CultureInfo.CurrentCulture)];
 
     private static Dictionary<string, object?> BuildValues(FilterState state)
     {
@@ -386,6 +452,7 @@ public partial class Search : ComponentBase, IDisposable
         string source,
         DateTimeOffset startedAt,
         TimeSpan duration,
+        string durationText,
         IReadOnlyList<RequestParameter> parameters,
         string requestTooltip,
         DashboardContent? content,
@@ -395,28 +462,30 @@ public partial class Search : ComponentBase, IDisposable
         public string Source { get; } = source;
         public DateTimeOffset StartedAt { get; } = startedAt;
         public TimeSpan Duration { get; } = duration;
+        public string DurationText { get; } = durationText;
         public IReadOnlyList<RequestParameter> Parameters { get; } = parameters;
         public string RequestTooltip { get; } = requestTooltip;
         public DashboardContent? Content { get; } = content;
         public string? Error { get; } = error;
-
-        public string DurationText => Duration.TotalMilliseconds < 1000
-            ? $"{Duration.TotalMilliseconds:0} мс"
-            : $"{Duration.TotalSeconds:0.00} с";
     }
 
     private sealed class FilterState
     {
-        private FilterState(string source, PanelDto panel)
+        private FilterState(string source, PanelDto panel, string defaultGroup)
         {
             Source = source;
             Panel = panel;
+            DefaultGroup = defaultGroup;
             Key = $"{source}/{panel.Id}";
         }
 
         public string Key { get; }
         public string Source { get; }
         public PanelDto Panel { get; }
+        public string DefaultGroup { get; }
+        public string Group => !string.IsNullOrWhiteSpace(Panel.Group)
+            ? Panel.Group.Trim()
+            : DefaultGroup;
         public string DisplayName => $"{Source} · {Panel.Title}";
         public Dictionary<string, string> Text { get; } = new(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, bool> Bools { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -432,9 +501,9 @@ public partial class Search : ComponentBase, IDisposable
         public IEnumerable<ActionDto> ExtraActions =>
             Panel.Actions.Where(action => !ReferenceEquals(action, FindAction));
 
-        public static FilterState Create(PanelSourceDto source, PanelDto panel)
+        public static FilterState Create(PanelSourceDto source, PanelDto panel, string defaultGroup)
         {
-            var state = new FilterState(source.Name, panel);
+            var state = new FilterState(source.Name, panel, defaultGroup);
 
             foreach (var field in panel.Fields)
             {

@@ -8,7 +8,8 @@ namespace App1.Api;
 /// builder.AddDashboardPanels&lt;Program&gt;() и скан сборки.
 /// </summary>
 [DashboardPanel("Счётчик app1", order: 30,
-    Description = "Собственный счётчик app1: шаг, пауза и сброс")]
+    Description = "Собственный счётчик app1: шаг, пауза и сброс",
+    Group = "Счётчики")]
 public sealed class CounterPanel(CounterService counter, ILogger<CounterPanel> logger) : IDashboardPanel
 {
     [DashboardInput("Шаг", DashboardInputType.Int, sortOrder: 1)]

@@ -20,6 +20,11 @@ context: |
   - OtelDemo.slnx собирается только на .NET 10; dashboard/aspire и dashboard/host требуют .NET 11
     (DOTNET_ROOT=$HOME/.dotnet11);
   - документация и UI на русском, ссылки на скриншоты относительные;
+  - все пользовательские строки UI — только через ресурсы: кастомные экраны в
+    Resources/RaMonitorStrings.resx (английский источник, обязательный ru-перевод
+    в Resources/xlf/*.ru.xlf), chrome Aspire — в Resources/*.resx; хардкод
+    пользовательских строк в .razor/.cs запрещён; строки панелей из приложений —
+    данные, а не ресурсы дашборда;
   - после изменения поведения обновлять README.md, dashboard/README.md, docs/di.md.
 
   Проверки перед завершением изменения:

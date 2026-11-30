@@ -17,6 +17,12 @@ public static class DashboardPanelKinds
     public const string Panel = "panel";
     public const string Search = "search";
 
+    /// <summary>Default section for regular panels.</summary>
+    public const string DefaultGroup = "Управление";
+
+    /// <summary>Default section for search panels.</summary>
+    public const string DefaultSearchGroup = "Найти";
+
     public static string ToWireValue(DashboardPanelKind kind) =>
         kind == DashboardPanelKind.Search ? Search : Panel;
 }
@@ -39,7 +45,8 @@ public sealed record DashboardPanelDescriptor(
     IReadOnlyList<DashboardActionDescriptor> Actions,
     IReadOnlyList<DashboardElementDescriptor> Elements,
     string Kind = DashboardPanelKinds.Panel,
-    int? RefreshIntervalMs = null);
+    int? RefreshIntervalMs = null,
+    string Group = "");
 
 /// <summary>
 /// Static element inside a panel body: plain label or an alert with information.

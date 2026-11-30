@@ -26,57 +26,56 @@
 
 .search-filter-select select {
     min-width: 210px;
-    padding: 6px 9px;
+    height: 32px;
+    padding: 0 9px;
     border: 1px solid var(--colorNeutralStroke1);
-    border-radius: 6px;
+    border-radius: var(--aspire-radius-small);
     background: var(--colorNeutralBackground1);
     color: var(--colorNeutralForeground1);
     font: inherit;
     font-size: 13px;
 }
 
+/* Поля и кнопки стоят справа единым блоком, вплотную к «Найти», как маска в «Файлах». */
+.search-form {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-width: 0;
+    margin-left: auto;
+}
+
 .search-query {
     display: flex;
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     align-items: flex-end;
     gap: 8px 10px;
     flex-wrap: wrap;
-    min-width: 260px;
+    min-width: 0;
 }
 
 .search-field {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
     color: var(--colorNeutralForeground3);
     font-size: 11px;
 }
 
-.search-field input[type="text"],
-.search-field input[type="date"],
-.search-field input[type="number"] {
-    width: 180px;
-    padding: 6px 8px;
-    border: 1px solid var(--colorNeutralStroke1);
-    border-radius: 5px;
-    background: var(--colorNeutralBackground1);
-    color: var(--colorNeutralForeground1);
-    font: inherit;
-    font-size: 13px;
+.search-field-label {
+    padding-left: 2px;
 }
 
-.search-field input[readonly] {
-    border-style: dashed;
-    background: var(--colorNeutralBackground3);
-    color: var(--colorNeutralForeground2);
-    cursor: default;
+/* Поля строки — Fluent-контролы в стиле metric-groups-search. */
+.search-field ::deep fluent-text-input,
+.search-field ::deep fluent-date-picker {
+    width: 200px;
 }
 
-.search-field input[type="checkbox"] {
-    width: 17px;
-    height: 17px;
-    margin: 6px 0;
-    accent-color: var(--colorBrandBackground);
+.search-field ::deep fluent-checkbox {
+    margin-block: 6px 0;
 }
 
 .search-buttons {
@@ -84,6 +83,14 @@
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+}
+
+/* Иконка-кнопка «Сброс» — 32×32, как «Очистить» в «Файлах». */
+.search-buttons ::deep fluent-button.toolbar-button[icon-only] {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding-inline: 0;
 }
 
 .search-button {
@@ -108,16 +115,6 @@
 .search-button:disabled {
     opacity: .55;
     cursor: wait;
-}
-
-.search-button-primary {
-    border-color: var(--colorBrandStroke1);
-    background: var(--colorBrandBackground);
-    color: var(--colorNeutralForegroundOnBrand);
-}
-
-.search-button-primary:hover {
-    background: var(--colorBrandBackgroundHover);
 }
 
 .search-button-small {

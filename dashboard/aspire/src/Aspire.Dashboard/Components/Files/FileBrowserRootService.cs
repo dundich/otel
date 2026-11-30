@@ -1,3 +1,6 @@
+using Aspire.Dashboard.Resources;
+using Microsoft.Extensions.Localization;
+
 namespace Aspire.Dashboard.Components.Files;
 
 /// <summary>
@@ -22,13 +25,16 @@ public sealed record FileBrowserRoot(string Id, string Title, string Url, string
 /// </summary>
 public sealed class FileBrowserRootService
 {
-    public const string DefaultTitle = "Файлы";
     public const string BasePath = "files";
 
-    public FileBrowserRootService(IConfiguration configuration)
+    private readonly string? _title;
+    private readonly IStringLocalizer<RaMonitorStrings> _loc;
+
+    public FileBrowserRootService(IConfiguration configuration, IStringLocalizer<RaMonitorStrings> loc)
     {
+        _loc = loc;
         var title = configuration["Dashboard:Files:Title"];
-        Title = string.IsNullOrWhiteSpace(title) ? DefaultTitle : title;
+        _title = string.IsNullOrWhiteSpace(title) ? null : title;
         Roots = configuration.GetSection("Dashboard:Files:Roots")
             .GetChildren()
             .Select(child => Create(child.Key, child["Title"], child["Path"], child["Url"]))
@@ -37,7 +43,7 @@ public sealed class FileBrowserRootService
     }
 
     /// <summary>Title of the single "Files" tab in the dashboard navigation.</summary>
-    public string Title { get; }
+    public string Title => _title ?? _loc["FilesTitle"];
 
     public IReadOnlyList<FileBrowserRoot> Roots { get; }
 

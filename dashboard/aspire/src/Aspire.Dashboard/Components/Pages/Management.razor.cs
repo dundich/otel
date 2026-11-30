@@ -3,13 +3,15 @@ using System.Text.Json;
 using Aspire.Dashboard.Components.Content;
 using Aspire.Dashboard.Management;
 using Aspire.Dashboard.Model;
+using Aspire.Dashboard.Resources;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Localization;
 using Microsoft.JSInterop;
 using MessageBarIntent = Microsoft.FluentUI.AspNetCore.Components.MessageBarIntent;
 
 namespace Aspire.Dashboard.Components.Pages;
 
-public partial class Management : ComponentBase, IDisposable
+public partial class Management : ComponentBase, IDisposable, IAsyncDisposable
 {
     private List<PanelState> _states = [];
     private readonly List<CancellationTokenSource> _refreshTokens = [];
@@ -18,12 +20,17 @@ public partial class Management : ComponentBase, IDisposable
     private string? _loadError;
     private bool _loading;
     private bool _disposed;
+    private IJSObjectReference? _jsModule;
+    private string? _groupNavSignature;
 
     [Inject]
     public required ManagementPanelService ManagementPanels { get; init; }
 
     [Inject]
     public required IJSRuntime JS { get; init; }
+
+    [Inject]
+    public required IStringLocalizer<RaMonitorStrings> Loc { get; init; }
 
     [Inject]
     public required INotificationService NotificationService { get; init; }
@@ -41,6 +48,51 @@ public partial class Management : ComponentBase, IDisposable
         string.IsNullOrEmpty(_selectedSource)
             ? _states
             : _states.Where(state => string.Equals(state.Source, _selectedSource, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Panels grouped into sections. Group order follows the lowest panel order,
+    /// so an explicit panel order also orders its section.
+    /// </summary>
+    private IEnumerable<PanelGroup> GroupedStates =>
+        VisibleStates
+            .GroupBy(state => GetGroup(state.Panel), StringComparer.OrdinalIgnoreCase)
+            .Select(group => new PanelGroup(
+                group.Key,
+                group.OrderBy(state => state.Panel.Order)
+                    .ThenBy(state => state.Source, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(state => state.Panel.Title, StringComparer.OrdinalIgnoreCase)
+                    .ToList()))
+            .OrderBy(group => group.States[0].Panel.Order)
+            .ThenBy(group => group.Title, StringComparer.OrdinalIgnoreCase);
+
+    private string GetGroup(PanelDto panel) =>
+        !string.IsNullOrWhiteSpace(panel.Group)
+            ? panel.Group.Trim()
+            : string.Equals(panel.Kind, "search", StringComparison.OrdinalIgnoreCase)
+                ? Loc["SearchDefaultGroup"]
+                : Loc["ManagementTitle"];
+
+    /// <summary>
+    /// Anchor id of a group section. Groups are indexed in the same order as
+    /// <see cref="GroupedStates"/>, so both the section and its sidebar link
+    /// resolve to the same element.
+    /// </summary>
+    private static string GroupAnchor(int index) => $"management-group-{index}";
+
+    private string PanelCount(int count)
+    {
+        var key = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru"
+            ? count % 10 == 1 && count % 100 != 11
+                ? "ManagementPanelCountOne"
+                : count % 10 is >= 2 and <= 4 && count % 100 is < 12 or > 14
+                    ? "ManagementPanelCountFew"
+                    : "ManagementPanelCountMany"
+            : count == 1
+                ? "ManagementPanelCountOne"
+                : "ManagementPanelCountMany";
+
+        return string.Format(CultureInfo.CurrentCulture, Loc[key], count);
+    }
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
@@ -277,6 +329,91 @@ public partial class Management : ComponentBase, IDisposable
         _refreshTokens.Clear();
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Auto-refresh re-renders the page every second, so the sidebar is
+        // re-initialised only when the set of groups actually changes.
+        var signature = BuildGroupNavSignature();
+
+        if (string.Equals(signature, _groupNavSignature, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _groupNavSignature = signature;
+
+        if (_loading || _loadError is not null || !GroupedStates.Skip(1).Any())
+        {
+            return;
+        }
+
+        try
+        {
+            var module = await GetJsModuleAsync();
+            await module.InvokeVoidAsync("initGroupNav", ".management-nav", ".management-content");
+        }
+        catch (JSDisconnectedException)
+        {
+            // The browser circuit is gone; the sidebar is not needed anymore.
+        }
+    }
+
+    private async Task<IJSObjectReference> GetJsModuleAsync() =>
+        _jsModule ??= await JS.InvokeAsync<IJSObjectReference>(
+            "import",
+            $"/{Assets["Components/Pages/Management.razor.js"]}");
+
+    private string BuildGroupNavSignature() =>
+        string.Join('\u001f', GroupedStates.Select(group => group.Title));
+
+    private async Task SetExpandedAsync(bool expanded)
+    {
+        try
+        {
+            var module = await GetJsModuleAsync();
+            await module.InvokeVoidAsync("setAllExpanded", ".management-content", expanded);
+        }
+        catch (JSDisconnectedException)
+        {
+            // ignore
+        }
+    }
+
+    private async Task ScrollToGroupAsync(string anchor)
+    {
+        try
+        {
+            var module = await GetJsModuleAsync();
+            await module.InvokeVoidAsync("scrollToGroup", anchor);
+        }
+        catch (JSDisconnectedException)
+        {
+            // ignore
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Dispose();
+
+        if (_jsModule is not null)
+        {
+            try
+            {
+                await _jsModule.InvokeVoidAsync("disposeGroupNav");
+                await _jsModule.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // ignore
+            }
+            catch (ObjectDisposedException)
+            {
+                // ignore
+            }
+        }
+    }
+
     private static string GetInputType(FieldDto field) => field.InputType switch
     {
         "date" => "date",
@@ -340,7 +477,7 @@ public partial class Management : ComponentBase, IDisposable
                 state.Result = outcome.Result.ToDashboardContent();
                 state.Status = state.Result is { } content
                     ? Summarize(content)
-                    : outcome.Result.Success ? "Готово" : "Ошибка";
+                    : outcome.Result.Success ? Loc["ManagementDone"] : Loc["ManagementError"];
 
                 if (outcome.Result.Panel is not null)
                 {
@@ -355,7 +492,7 @@ public partial class Management : ComponentBase, IDisposable
         {
             state.Success = false;
             state.Result = null;
-            state.Status = $"Ошибка: {ex.Message}";
+            state.Status = Loc["ManagementErrorFormat", ex.Message];
         }
         finally
         {
@@ -405,7 +542,7 @@ public partial class Management : ComponentBase, IDisposable
         NotificationService.AddNotification(new NotificationEntry
         {
             Title = $"{state.Source} · {state.Panel.Title} · {action.Label}",
-            Body = state.Status ?? (state.Success ? "Готово" : "Ошибка"),
+            Body = state.Status ?? (state.Success ? Loc["ManagementDone"] : Loc["ManagementError"]),
             Content = state.Result,
             Intent = state.Success ? MessageBarIntent.Success : MessageBarIntent.Error,
             Timestamp = DateTimeOffset.Now
@@ -435,6 +572,12 @@ public partial class Management : ComponentBase, IDisposable
 
         var text = content.Content.ReplaceLineEndings(" ").Trim();
         return text.Length <= 240 ? text : $"{text[..240]}…";
+    }
+
+    private sealed class PanelGroup(string title, List<PanelState> states)
+    {
+        public string Title { get; } = title;
+        public List<PanelState> States { get; } = states;
     }
 
     private sealed class PanelState

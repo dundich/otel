@@ -2,7 +2,8 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using System.Text.RegularExpressions;
-using Aspire.Dashboard.Components.CustomIcons;
+using Aspire.Dashboard.Components.Files;
+using Aspire.Dashboard.Resources;
 using Aspire.Dashboard.Utils;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
@@ -55,6 +56,15 @@ public partial class MobileNavMenu : ComponentBase, IAsyncDisposable
 
     [Inject]
     public required IStringLocalizer<Resources.Layout> Loc { get; init; }
+
+    [Inject]
+    public required IStringLocalizer<Resources.StructuredLogs> StructuredLogsLoc { get; init; }
+
+    [Inject]
+    public required IStringLocalizer<RaMonitorStrings> RaLoc { get; init; }
+
+    [Inject]
+    public required FileBrowserRootService FileBrowserRoots { get; init; }
 
     [Inject]
     public required IJSRuntime JS { get; init; }
@@ -155,36 +165,62 @@ public partial class MobileNavMenu : ComponentBase, IAsyncDisposable
             }
         }
 
+        // Site-level links (Aspire repo, help, AI agents) are replaced by the
+        // dashboard tabs: on a narrow screen this menu is the page navigation.
+        var structuredLogsUrl = DashboardUrls.StructuredLogsUrl();
         yield return new MobileNavMenuEntry(
-            Loc[nameof(Resources.Layout.MainLayoutAspireRepoLink)],
-            async () =>
-            {
-                await JS.InvokeVoidAsync("open", ["https://aka.ms/aspire/repo", "_blank"]);
-            },
-            new AspireIcons.Size24.GitHub()
+            StructuredLogsLoc[nameof(Resources.StructuredLogs.StructuredLogsHeader)],
+            () => NavigateToAsync(structuredLogsUrl),
+            DesktopNavMenu.StructuredLogsIcon(),
+            ActiveIcon: DesktopNavMenu.StructuredLogsIcon(active: true),
+            LinkMatchRegex: GetNonIndexPageRegex(structuredLogsUrl)
         );
 
+        var tracesUrl = DashboardUrls.TracesUrl();
         yield return new MobileNavMenuEntry(
-            Loc[nameof(Resources.Layout.MainLayoutKeyboardShortcuts)],
-            LaunchHelpAsync,
-            new Icons.Regular.Size24.Keyboard()
+            Loc[nameof(Resources.Layout.NavMenuTracesTab)],
+            () => NavigateToAsync(tracesUrl),
+            DesktopNavMenu.TracesIcon(),
+            ActiveIcon: DesktopNavMenu.TracesIcon(active: true),
+            LinkMatchRegex: GetNonIndexPageRegex(tracesUrl)
         );
 
+        var metricsUrl = DashboardUrls.MetricsUrl();
         yield return new MobileNavMenuEntry(
-            Loc[nameof(Resources.Layout.MainLayoutAspireDashboardHelpLink)],
-            async () =>
-            {
-                await JS.InvokeVoidAsync("open", [MainLayout.DashboardDocumentationUrl, "_blank", "noopener,noreferrer"]);
-            },
-            new Icons.Regular.Size24.QuestionCircle()
+            Loc[nameof(Resources.Layout.NavMenuMetricsTab)],
+            () => NavigateToAsync(metricsUrl),
+            DesktopNavMenu.MetricsIcon(),
+            ActiveIcon: DesktopNavMenu.MetricsIcon(active: true),
+            LinkMatchRegex: GetNonIndexPageRegex(metricsUrl)
         );
 
-        if (IsAgentHelpEnabled)
+        var managementUrl = DashboardUrls.ManagementUrl();
+        yield return new MobileNavMenuEntry(
+            RaLoc["ManagementTitle"],
+            () => NavigateToAsync(managementUrl),
+            new Icons.Regular.Size24.Settings(),
+            ActiveIcon: new Icons.Filled.Size24.Settings(),
+            LinkMatchRegex: GetNonIndexPageRegex(managementUrl)
+        );
+
+        var searchUrl = DashboardUrls.SearchUrl();
+        yield return new MobileNavMenuEntry(
+            RaLoc["SearchTitle"],
+            () => NavigateToAsync(searchUrl),
+            new Icons.Regular.Size24.Search(),
+            ActiveIcon: new Icons.Filled.Size24.Search(),
+            LinkMatchRegex: GetNonIndexPageRegex(searchUrl)
+        );
+
+        if (FileBrowserRoots.Roots.Count > 0)
         {
+            var filesUrl = DashboardUrls.FilesUrl();
             yield return new MobileNavMenuEntry(
-                Loc[nameof(Resources.Layout.MainLayoutLaunchAIAgents)],
-                LaunchAIAgentsAsync,
-                new Icons.Regular.Size24.BotSparkle()
+                FileBrowserRoots.Title,
+                () => NavigateToAsync(filesUrl),
+                new Icons.Regular.Size24.Folder(),
+                ActiveIcon: new Icons.Filled.Size24.Folder(),
+                LinkMatchRegex: GetNonIndexPageRegex(filesUrl)
             );
         }
 

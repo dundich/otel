@@ -254,7 +254,7 @@
       </trans-unit>
       <trans-unit id="NavMenuStructuredLogsTab">
         <source>Structured logs</source>
-        <target state="translated">Структурированные журналы</target>
+        <target state="translated">Журналы</target>
         <note />
       </trans-unit>
       <trans-unit id="NavMenuTelemetrySourcesTab">

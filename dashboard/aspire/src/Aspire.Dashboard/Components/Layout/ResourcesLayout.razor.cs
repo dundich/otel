@@ -156,6 +156,9 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
     public required FileBrowserRootService FileBrowserRoots { get; init; }
 
     [Inject]
+    public required IStringLocalizer<RaMonitorStrings> RaLoc { get; init; }
+
+    [Inject]
     public required Microsoft.FluentUI.AspNetCore.Components.INotificationService ToastService { get; init; }
 
     [Inject]
@@ -3033,9 +3036,9 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
             isVisible: true);
         yield return CreateTab(ResourceTab.Metrics, Loc[nameof(Resources.Layout.NavMenuMetricsTab)], new Icons.Regular.Size24.ChartMultiple(),
             isVisible: true);
-        yield return CreateTab(ResourceTab.Management, "Управление", new Icons.Regular.Size24.Settings(),
+        yield return CreateTab(ResourceTab.Management, RaLoc["ManagementTitle"], new Icons.Regular.Size24.Settings(),
             isVisible: true);
-        yield return CreateTab(ResourceTab.Search, "Поиск", new Icons.Regular.Size24.Search(),
+        yield return CreateTab(ResourceTab.Search, RaLoc["SearchTitle"], new Icons.Regular.Size24.Search(),
             isVisible: true);
         if (FileBrowserRoots.Roots.Count > 0)
         {
