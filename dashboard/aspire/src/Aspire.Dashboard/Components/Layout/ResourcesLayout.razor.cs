@@ -765,7 +765,7 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
                 if (!signalsAdded)
                 {
                     signalsAdded = true;
-                    items.AddRange(BuildSignalTabMenuItems(_isPaneFullCanvas ? null : CurrentTab));
+                    items.AddRange(BuildSignalTabMenuItems());
                 }
                 continue;
             }
@@ -3083,10 +3083,8 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
     {
         if (open)
         {
-            // The menu is rebuilt every time it opens: the view can change while it's closed, and the strip shows the
-            // tab a click is navigating to before the location commits (see OnTabChanged). The check follows that
-            // displayed tab, so it can't lag behind the strip.
-            _signalMenuItems = BuildSignalTabMenuItems(_isPaneFullCanvas ? null : _navigatingToTab ?? CurrentTab);
+            // The menu is rebuilt every time it opens, so its items always follow the current selection.
+            _signalMenuItems = BuildSignalTabMenuItems();
         }
 
         _signalMenuOpen = open;
@@ -3094,23 +3092,27 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
         return Task.CompletedTask;
     }
 
+    // A page that loaded the stylesheet's script before this build calls this name. Treat it as opening the menu, so
+    // an already open tab keeps switching views until it's reloaded.
+    [JSInvokable]
+    public Task OpenSignalTabMenuAsync() => SetSignalTabMenuOpenAsync(open: true);
+
     private void OnSignalMenuOpenChanged(bool open)
     {
         _signalMenuOpen = open;
     }
 
-    private List<MenuButtonItem> BuildSignalTabMenuItems(ResourceTab? shownTab) =>
+    // The menu only switches views: the tab beside it already shows which one is open, so its items carry no check
+    // mark and no radio role.
+    private List<MenuButtonItem> BuildSignalTabMenuItems() =>
         GetTabs()
             .Where(tab => tab.IsVisible && IsSignalTab(tab.Tab))
             .Select(tab => new MenuButtonItem
             {
                 Id = $"{GetTabId(tab.Tab)}-signal-menu-item",
-                Class = "resource-tab-menu-item",
+                Class = "resource-tab-menu-item resource-signal-menu-item",
                 Text = tab.Text,
                 StartIcon = tab.Icon,
-                Role = MenuItemRole.Radio,
-                // Like the tab strip, the menu shows no current view while the content is closed.
-                Checked = shownTab is { } shown && tab.Tab == shown,
                 Tooltip = tab.IsAvailable ? null : Loc[nameof(Resources.Layout.ResourceTabUnavailable)].Value,
                 OnClick = () => ChooseTabFromMenuAsync(tab.Tab)
             })

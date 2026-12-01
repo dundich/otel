@@ -1689,6 +1689,11 @@
     grid-column: 1;
 }
 
+/* The telemetry switcher's items have no check mark, so they don't reserve the indicator column. */
+.resource-tabs-nav ::deep fluent-menu-item.resource-signal-menu-item {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .resource-tabs-nav ::deep fluent-menu-item.resource-tab-menu-item > .aspire-menu-item-indicator {
     grid-column: 2;
 }
