@@ -765,7 +765,7 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
                 if (!signalsAdded)
                 {
                     signalsAdded = true;
-                    items.AddRange(BuildSignalTabMenuItems());
+                    items.AddRange(BuildSignalTabMenuItems(_isPaneFullCanvas ? null : CurrentTab));
                 }
                 continue;
             }
@@ -3079,14 +3079,17 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
     // Called from the tab strip's chevron (see registerTabOverflow in the stylesheet's script). The strip can't turn
     // the chevron into a tab activation, so the click is handled outside Blazor's delegated events and arrives here.
     [JSInvokable]
-    public Task OpenSignalTabMenuAsync()
+    public Task SetSignalTabMenuOpenAsync(bool open)
     {
-        if (!_signalMenuOpen)
+        if (open)
         {
-            _signalMenuItems = BuildSignalTabMenuItems();
+            // The menu is rebuilt every time it opens: the view can change while it's closed, and the strip shows the
+            // tab a click is navigating to before the location commits (see OnTabChanged). The check follows that
+            // displayed tab, so it can't lag behind the strip.
+            _signalMenuItems = BuildSignalTabMenuItems(_isPaneFullCanvas ? null : _navigatingToTab ?? CurrentTab);
         }
 
-        _signalMenuOpen = !_signalMenuOpen;
+        _signalMenuOpen = open;
         StateHasChanged();
         return Task.CompletedTask;
     }
@@ -3096,7 +3099,7 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
         _signalMenuOpen = open;
     }
 
-    private List<MenuButtonItem> BuildSignalTabMenuItems() =>
+    private List<MenuButtonItem> BuildSignalTabMenuItems(ResourceTab? shownTab) =>
         GetTabs()
             .Where(tab => tab.IsVisible && IsSignalTab(tab.Tab))
             .Select(tab => new MenuButtonItem
@@ -3107,7 +3110,7 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
                 StartIcon = tab.Icon,
                 Role = MenuItemRole.Radio,
                 // Like the tab strip, the menu shows no current view while the content is closed.
-                Checked = tab.Tab == CurrentTab && !_isPaneFullCanvas,
+                Checked = shownTab is { } shown && tab.Tab == shown,
                 Tooltip = tab.IsAvailable ? null : Loc[nameof(Resources.Layout.ResourceTabUnavailable)].Value,
                 OnClick = () => ChooseTabFromMenuAsync(tab.Tab)
             })

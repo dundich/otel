@@ -293,7 +293,19 @@ export function registerTabOverflow(registrationId, dotNetRef) {
     state.schedule = schedule;
     // The logs, traces and metrics views share one tab (see ResourcesLayout.razor). Its chevron isn't a menu button:
     // the menu is anchored to the tab. The tab list would take the chevron's click as choosing the tab, so the event
-    // is stopped before the list sees it, and the menu is opened through .NET instead.
+    // is stopped before the list sees it, and the menu is opened or closed through .NET instead.
+    //
+    // The popover's native light dismiss closes it on a click outside, before that click is handled here. Whether the
+    // menu was open is therefore recorded on pointerdown, so the chevron toggles instead of reopening what the browser
+    // just dismissed, and .NET never ends up believing an open menu is closed.
+    let signalToggleWasOpen = false;
+    const signalMenuIsOpen = () =>
+        !!document.querySelector(".resource-tabs-nav fluent-menu-list:popover-open");
+    const onSignalSwitchPointerDown = event => {
+        if (event.target instanceof Element && event.target.closest(".resource-signal-switch")) {
+            signalToggleWasOpen = signalMenuIsOpen();
+        }
+    };
     const onSignalSwitch = event => {
         const toggle = event.target instanceof Element ? event.target.closest(".resource-signal-switch") : null;
         if (!toggle) {
@@ -304,13 +316,16 @@ export function registerTabOverflow(registrationId, dotNetRef) {
         }
         event.preventDefault();
         event.stopPropagation();
-        state.dotNetRef.invokeMethodAsync("OpenSignalTabMenuAsync").catch(error => {
-            console.error("Unable to open the telemetry view menu.", error);
+        const open = event.type === "keydown" ? !signalMenuIsOpen() : !signalToggleWasOpen;
+        state.dotNetRef.invokeMethodAsync("SetSignalTabMenuOpenAsync", open).catch(error => {
+            console.error("Unable to toggle the telemetry view menu.", error);
         });
     };
+    document.addEventListener("pointerdown", onSignalSwitchPointerDown, true);
     document.addEventListener("click", onSignalSwitch, true);
     document.addEventListener("keydown", onSignalSwitch, true);
     state.onSignalSwitch = onSignalSwitch;
+    state.onSignalSwitchPointerDown = onSignalSwitchPointerDown;
     // Recording switches can mount the new layout before the old layout finishes disposing.
     // Use a per-layout ID: Blazor cannot resolve an ElementReference after its DOM element is removed.
     tabOverflowRegistrations.set(registrationId, state);
@@ -333,6 +348,7 @@ export function unregisterTabOverflow(registrationId) {
     tabOverflowRegistrations.delete(registrationId);
     cancelAnimationFrame(state.frame);
     if (state.onSignalSwitch) {
+        document.removeEventListener("pointerdown", state.onSignalSwitchPointerDown, true);
         document.removeEventListener("click", state.onSignalSwitch, true);
         document.removeEventListener("keydown", state.onSignalSwitch, true);
     }
