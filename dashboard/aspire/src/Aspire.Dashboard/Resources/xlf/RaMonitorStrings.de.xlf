@@ -312,6 +312,11 @@
         <target state="new">Panel management</target>
         <note />
       </trans-unit>
+      <trans-unit id="ResourceTabSwitchView">
+        <source>Switch between logs, traces and metrics</source>
+        <target state="new">Switch between logs, traces and metrics</target>
+        <note />
+      </trans-unit>
       <trans-unit id="SearchClearAll">
         <source>Clear all</source>
         <target state="new">Clear all</target>

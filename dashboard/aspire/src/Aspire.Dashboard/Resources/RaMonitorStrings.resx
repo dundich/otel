@@ -85,6 +85,9 @@
   <data name="CommonRefresh" xml:space="preserve">
     <value>Refresh</value>
   </data>
+  <data name="ResourceTabSwitchView" xml:space="preserve">
+    <value>Switch between logs, traces and metrics</value>
+  </data>
   <data name="CommonPublicUrlLabel" xml:space="preserve">
     <value>Public: </value>
   </data>

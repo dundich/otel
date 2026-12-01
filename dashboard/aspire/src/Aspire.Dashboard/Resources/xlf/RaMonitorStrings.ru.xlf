@@ -312,6 +312,11 @@
         <target state="translated">Управление панелями</target>
         <note />
       </trans-unit>
+      <trans-unit id="ResourceTabSwitchView">
+        <source>Switch between logs, traces and metrics</source>
+        <target state="translated">Переключение журнала, трассировок и метрик</target>
+        <note />
+      </trans-unit>
       <trans-unit id="SearchClearAll">
         <source>Clear all</source>
         <target state="translated">Очистить все</target>

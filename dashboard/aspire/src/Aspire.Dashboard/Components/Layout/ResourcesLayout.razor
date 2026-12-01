@@ -822,7 +822,12 @@
         // selecting resources in the list opens the tab that was last shown.
         ResourceTab? activeTab = _isPaneFullCanvas ? null : _navigatingToTab ?? CurrentTab;
         var renderedLocation = _lastLocation;
-        var currentTabItem = activeTab is { } active ? GetTabs().FirstOrDefault(t => t.Tab == active) : null;
+        // Logs, traces and metrics share one tab. It shows the view that's open (logs when none is), and the chevron
+        // beside its label opens the menu that switches between them.
+        var tabs = GetTabs().ToList();
+        var signalTab = GetSignalTab(tabs, activeTab);
+        var currentTabItem = activeTab is { } active ? tabs.FirstOrDefault(t => t.Tab == active) : null;
+        var signalSwitchLabel = RaLoc["ResourceTabSwitchView"];
     <div class="resource-tabs-nav">
         @* Keep queued native change events bound to their original location. Reusing the component would
            rebind its callback before those events arrive, making an old change look like a new user navigation. *@
@@ -831,11 +836,18 @@
                     ActiveTabId="@(activeTab is { } activeId ? GetTabId(activeId) : NoActiveTabId)"
                     ActiveTabChanged="@(tab => OnTabChanged(tab, isDesktop, renderedLocation))"
                     Size="null">
-            @foreach (var tab in GetTabs())
+            @foreach (var tab in tabs)
             {
+                if (signalTab is not null && IsSignalTab(tab.Tab) && tab.Tab != signalTab.Tab)
+                {
+                    // The other telemetry views are reached from the shared tab's menu, not the strip.
+                    continue;
+                }
+
                 <FluentTab HeaderClass="tab-label"
                            Id="@GetTabId(tab.Tab)"
                            Visible="@tab.IsVisible"
+                           aria-label="@(signalTab is not null && tab.Tab == signalTab.Tab ? tab.Text : null)"
                            data-tooltip="@(tab.IsAvailable ? null : Loc[nameof(Dashboard.Resources.Layout.ResourceTabUnavailable)])"
                            IconStart="@tab.Icon">
                     <HeaderTemplate>
@@ -843,6 +855,19 @@
                         @if (tab.ErrorCount > 0)
                         {
                             <FluentBadge Class="resource-tab-error-count" Appearance="BadgeAppearance.Tint" Circular="true">@tab.ErrorCount</FluentBadge>
+                        }
+                        @if (signalTab is not null && tab.Tab == signalTab.Tab)
+                        {
+                            @* Not a menu button: the menu is anchored to the tab and opened through this control (see
+                               registerTabOverflow), so the tab list never treats the chevron as a tab activation. *@
+                            <button type="button"
+                                    class="resource-signal-switch"
+                                    aria-label="@signalSwitchLabel"
+                                    aria-haspopup="menu"
+                                    aria-expanded="@(_signalMenuOpen ? "true" : "false")"
+                                    data-tooltip="@signalSwitchLabel">
+                                <FluentIcon Value="@(new Icons.Regular.Size12.ChevronDown())" />
+                            </button>
                         }
                     </HeaderTemplate>
                 </FluentTab>
@@ -853,6 +878,19 @@
                HeaderClass is the class of the fluent-tab element itself. *@
             <FluentTab Id="@NoActiveTabId" HeaderClass="resource-tab-none" aria-hidden="true" />
         </FluentTabs>
+        @if (signalTab is not null)
+        {
+            @* The telemetry views' switcher. It's anchored to the shared tab and opened by that tab's chevron, so the
+               control is a tab with a menu rather than a tab containing a button. It's keyed by the location because
+               the strip is re-created on every navigation (see FluentTabs above), and a menu's anchor is bound when
+               it's initialized: a new menu finds the new tab instead of pointing at the replaced one. *@
+            <AspireMenu @key="@($"signal-menu:{renderedLocation}")"
+                        Anchor="@GetTabId(signalTab.Tab)"
+                        Open="_signalMenuOpen"
+                        OpenChanged="OnSignalMenuOpenChanged"
+                        Items="_signalMenuItems"
+                        RestoreFocusOnItemClick="true" />
+        }
         @* Tabs that don't fit the row move here, from the right (see registerTabOverflow). *@
         <div class="resource-tabs-overflow @(_overflowTabIds.Length > 0 ? "has-overflow" : null) @(activeTab is { } overflowTab && _overflowTabIds.Contains(GetTabId(overflowTab)) ? "has-active" : null)">
             <AspireMenuButton ButtonClass="resource-tabs-overflow-button"

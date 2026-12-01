@@ -1737,6 +1737,33 @@
     color: var(--error);
 }
 
+/* Logs, traces and metrics share one tab: the label opens the current view and the chevron beside it opens the menu
+   that switches between them. The chevron is a small, quiet control that reads as part of the tab, not as a second tab. */
+.resource-tabs-nav ::deep .resource-signal-switch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    margin-inline-start: var(--spacingHorizontalXS);
+    padding: 0;
+    border: 0;
+    border-inline-start: 1px solid var(--colorNeutralStroke2);
+    border-radius: 0 var(--aspire-control-radius) var(--aspire-control-radius) 0;
+    background-color: transparent;
+    color: var(--colorNeutralForeground3);
+    cursor: pointer;
+}
+
+.resource-tabs-nav ::deep .resource-signal-switch:hover {
+    color: var(--colorNeutralForeground1);
+}
+
+.resource-tabs-nav ::deep .resource-signal-switch:focus-visible {
+    outline: 2px solid var(--colorStrokeFocus2);
+    outline-offset: 1px;
+}
+
 .resource-tab-body {
     display: flex;
     flex: 1 1 auto;

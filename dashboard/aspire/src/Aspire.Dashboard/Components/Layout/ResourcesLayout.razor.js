@@ -291,6 +291,26 @@ export function registerTabOverflow(registrationId, dotNetRef) {
     bindContainers();
     window.addEventListener("resize", schedule);
     state.schedule = schedule;
+    // The logs, traces and metrics views share one tab (see ResourcesLayout.razor). Its chevron isn't a menu button:
+    // the menu is anchored to the tab. The tab list would take the chevron's click as choosing the tab, so the event
+    // is stopped before the list sees it, and the menu is opened through .NET instead.
+    const onSignalSwitch = event => {
+        const toggle = event.target instanceof Element ? event.target.closest(".resource-signal-switch") : null;
+        if (!toggle) {
+            return;
+        }
+        if (event.type === "keydown" && (event.isComposing || (event.key !== "Enter" && event.key !== " "))) {
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        state.dotNetRef.invokeMethodAsync("OpenSignalTabMenuAsync").catch(error => {
+            console.error("Unable to open the telemetry view menu.", error);
+        });
+    };
+    document.addEventListener("click", onSignalSwitch, true);
+    document.addEventListener("keydown", onSignalSwitch, true);
+    state.onSignalSwitch = onSignalSwitch;
     // Recording switches can mount the new layout before the old layout finishes disposing.
     // Use a per-layout ID: Blazor cannot resolve an ElementReference after its DOM element is removed.
     tabOverflowRegistrations.set(registrationId, state);
@@ -312,6 +332,10 @@ export function unregisterTabOverflow(registrationId) {
     }
     tabOverflowRegistrations.delete(registrationId);
     cancelAnimationFrame(state.frame);
+    if (state.onSignalSwitch) {
+        document.removeEventListener("click", state.onSignalSwitch, true);
+        document.removeEventListener("keydown", state.onSignalSwitch, true);
+    }
     state.resizeObserver.disconnect();
     state.tabsObserver.disconnect();
     state.bodyObserver.disconnect();

@@ -118,6 +118,9 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
     private bool? _usesCommandSelectionModifier;
     private bool _isTabOverflowRegistered;
     private string[] _overflowTabIds = [];
+    // The shared telemetry tab's switcher (logs, traces, metrics): whether it's open, and the items it shows.
+    private bool _signalMenuOpen;
+    private IReadOnlyList<MenuButtonItem> _signalMenuItems = [];
     private DotNetObjectReference<ResourcesLayout>? _selfRef;
     private bool _isResizerRegistered;
     private bool _isOrderingRegistered;
@@ -561,6 +564,7 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
         _isPaneFullCanvas = false;
         ClearPaneActivity();
         _navigatingToTab = null;
+        _signalMenuOpen = false;
         var previousTab = CurrentTab;
         var previousSelection = _selectedResourceNames;
         // Closing the menu can yield a render. Publish the new selection first so
@@ -742,8 +746,35 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
         StateHasChanged();
     }
 
-    private IList<MenuButtonItem> GetOverflowMenuItems() =>
-        GetTabMenuItems().Where(item => _overflowTabIds.Contains(item.Id!.Replace("-menu-item", string.Empty, StringComparison.Ordinal))).ToList();
+    private IList<MenuButtonItem> GetOverflowMenuItems()
+    {
+        var items = new List<MenuButtonItem>();
+        var signalsAdded = false;
+        foreach (var item in GetTabMenuItems())
+        {
+            var tabId = item.Id!.Replace("-menu-item", string.Empty, StringComparison.Ordinal);
+            if (!_overflowTabIds.Contains(tabId))
+            {
+                continue;
+            }
+
+            // The telemetry views share one tab. When that tab overflows, the menu keeps offering every view it
+            // switches between rather than only the one it currently shows.
+            if (IsSignalTabId(tabId))
+            {
+                if (!signalsAdded)
+                {
+                    signalsAdded = true;
+                    items.AddRange(BuildSignalTabMenuItems());
+                }
+                continue;
+            }
+
+            items.Add(item);
+        }
+
+        return items;
+    }
 
     /// <summary>
     /// Called by the pane resizer after the user resizes the resource list.
@@ -3012,6 +3043,75 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
             await LocalStorage.SetUnprotectedAsync(BrowserStorageKeys.ResourcePaneCollapsed, false);
         }
     }
+
+    // The telemetry views share one tab in the strip. Logs, traces and metrics keep their own pages and URLs; only
+    // their entry in the strip is merged, so switching between them goes through the tab's menu.
+    private static bool IsSignalTab(ResourceTab tab) =>
+        tab is ResourceTab.StructuredLogs or ResourceTab.Traces or ResourceTab.Metrics;
+
+    private static bool IsSignalTabId(string tabId) =>
+        tabId.StartsWith("tab-", StringComparison.Ordinal) &&
+        Enum.TryParse<ResourceTab>(tabId["tab-".Length..], out var tab) &&
+        IsSignalTab(tab);
+
+    // The telemetry tab shows the view that's open, or logs while another kind of page is. The other views are
+    // always in its menu, like the tabs they used to be: a view that doesn't apply to the selection explains why.
+    private static TabItem? GetSignalTab(IReadOnlyList<TabItem> tabs, ResourceTab? activeTab)
+    {
+        TabItem? first = null;
+        foreach (var tab in tabs)
+        {
+            if (!tab.IsVisible || !IsSignalTab(tab.Tab))
+            {
+                continue;
+            }
+
+            first ??= tab;
+            if (tab.Tab == activeTab)
+            {
+                return tab;
+            }
+        }
+
+        return first;
+    }
+
+    // Called from the tab strip's chevron (see registerTabOverflow in the stylesheet's script). The strip can't turn
+    // the chevron into a tab activation, so the click is handled outside Blazor's delegated events and arrives here.
+    [JSInvokable]
+    public Task OpenSignalTabMenuAsync()
+    {
+        if (!_signalMenuOpen)
+        {
+            _signalMenuItems = BuildSignalTabMenuItems();
+        }
+
+        _signalMenuOpen = !_signalMenuOpen;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private void OnSignalMenuOpenChanged(bool open)
+    {
+        _signalMenuOpen = open;
+    }
+
+    private List<MenuButtonItem> BuildSignalTabMenuItems() =>
+        GetTabs()
+            .Where(tab => tab.IsVisible && IsSignalTab(tab.Tab))
+            .Select(tab => new MenuButtonItem
+            {
+                Id = $"{GetTabId(tab.Tab)}-signal-menu-item",
+                Class = "resource-tab-menu-item",
+                Text = tab.Text,
+                StartIcon = tab.Icon,
+                Role = MenuItemRole.Radio,
+                // Like the tab strip, the menu shows no current view while the content is closed.
+                Checked = tab.Tab == CurrentTab && !_isPaneFullCanvas,
+                Tooltip = tab.IsAvailable ? null : Loc[nameof(Resources.Layout.ResourceTabUnavailable)].Value,
+                OnClick = () => ChooseTabFromMenuAsync(tab.Tab)
+            })
+            .ToList();
 
     private IEnumerable<TabItem> GetTabs()
     {
