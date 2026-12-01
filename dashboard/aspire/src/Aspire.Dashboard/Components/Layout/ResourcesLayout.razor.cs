@@ -108,6 +108,8 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
     private string? _lastLocation;
     // The tab a click on the tab strip is navigating to, until the new location arrives. See OnTabChanged.
     private ResourceTab? _navigatingToTab;
+    // The telemetry view the shared tab shows while another tab is active, and the one it opens next.
+    private ResourceTab _lastSignalTab = ResourceTab.StructuredLogs;
     private bool _isDisposed;
     private IReadOnlyList<string> _selectedResourceNames = [];
     private List<SelectedResourceItem> _selectedItems = [];
@@ -300,6 +302,10 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
 
         _lastLocation = NavigationManager.Uri;
         UpdateFromLocation(_lastLocation);
+        if (IsSignalTab(CurrentTab))
+        {
+            _lastSignalTab = CurrentTab;
+        }
 
         // OnParametersSetAsync only acts on a location change, and the location this layout is created with isn't
         // one, so the home check also runs here. No transition: there's no earlier view to animate from.
@@ -322,6 +328,20 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
         if (paneWidthResult.Success)
         {
             _paneWidth = Math.Clamp(paneWidthResult.Value, MinimumPaneWidthPx, MaximumPaneWidthPx);
+        }
+        // The shared telemetry tab shows the view opened last while another tab is active. A page that opens one of
+        // those views itself keeps it, so the stored value only restores the tab on pages that don't.
+        var lastTelemetryTabResult = await LocalStorage.GetUnprotectedAsync<string>(BrowserStorageKeys.LastTelemetryTab);
+        if (!IsSignalTab(CurrentTab) && lastTelemetryTabResult.Success &&
+            Enum.TryParse<ResourceTab>(lastTelemetryTabResult.Value, out var lastTelemetryTab) &&
+            IsSignalTab(lastTelemetryTab))
+        {
+            _lastSignalTab = lastTelemetryTab;
+        }
+        else if (IsSignalTab(CurrentTab))
+        {
+            // A URL that opens a view directly is the latest choice, so keep it for the pages that show another tab.
+            await LocalStorage.SetUnprotectedAsync(BrowserStorageKeys.LastTelemetryTab, _lastSignalTab.ToString());
         }
         // The URL selects the mode when navigating from the main navigation. Other resource URLs, such as a row's
         // link, don't include it, so the last mode is remembered.
@@ -570,6 +590,12 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
         // Closing the menu can yield a render. Publish the new selection first so
         // its reveal cannot briefly show the previous resource's heading.
         UpdateFromLocation(location);
+        if (IsSignalTab(CurrentTab) && _lastSignalTab != CurrentTab)
+        {
+            // Keep the view the shared tab opens while another kind of page is shown, including after a reload.
+            _lastSignalTab = CurrentTab;
+            await LocalStorage.SetUnprotectedAsync(BrowserStorageKeys.LastTelemetryTab, _lastSignalTab.ToString());
+        }
         if (showResourceList)
         {
             SetResourceListVisible(true);
@@ -3054,8 +3080,9 @@ public sealed partial class ResourcesLayout : LayoutComponentBase, IAsyncDisposa
         Enum.TryParse<ResourceTab>(tabId["tab-".Length..], out var tab) &&
         IsSignalTab(tab);
 
-    // The telemetry tab shows the view that's open, or logs while another kind of page is. The other views are
-    // always in its menu, like the tabs they used to be: a view that doesn't apply to the selection explains why.
+    // The telemetry tab shows the view that's open, or the one opened last while another kind of page is. The other
+    // views are always in its menu, like the tabs they used to be: a view that doesn't apply to the selection
+    // explains why.
     private static TabItem? GetSignalTab(IReadOnlyList<TabItem> tabs, ResourceTab? activeTab)
     {
         TabItem? first = null;

@@ -40,6 +40,8 @@ internal static class BrowserStorageKeys
     public const string ResourceListDensity = "Aspire_ResourcePane_Density";
     public const string GroupOverview = "Aspire_ResourceOverview_GroupView";
     public const string LastSelectedResources = "Aspire_ResourcePane_LastSelectedResources";
+    // The telemetry view (logs, traces or metrics) the shared tab opens last, kept while other tabs are shown.
+    public const string LastTelemetryTab = "Aspire_Telemetry_LastTab";
 
     public const string CollapsedResourceNamesKeyPrefix = "Aspire_Resources_CollapsedResourceNames_";
     public const string ResourceTagsKeyPrefix = "Aspire_Resources_Tags_";

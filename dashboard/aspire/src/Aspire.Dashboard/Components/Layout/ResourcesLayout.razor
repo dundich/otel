@@ -822,10 +822,11 @@
         // selecting resources in the list opens the tab that was last shown.
         ResourceTab? activeTab = _isPaneFullCanvas ? null : _navigatingToTab ?? CurrentTab;
         var renderedLocation = _lastLocation;
-        // Logs, traces and metrics share one tab. It shows the view that's open (logs when none is), and the chevron
-        // beside its label opens the menu that switches between them.
+        // Logs, traces and metrics share one tab. It shows the view that's open, or the view opened last while
+        // another tab is active (logs until one is), and the chevron beside its label opens the menu that switches
+        // between them.
         var tabs = GetTabs().ToList();
-        var signalTab = GetSignalTab(tabs, activeTab);
+        var signalTab = GetSignalTab(tabs, activeTab is { } activeTabValue && IsSignalTab(activeTabValue) ? activeTabValue : _lastSignalTab);
         var currentTabItem = activeTab is { } active ? tabs.FirstOrDefault(t => t.Tab == active) : null;
         var signalSwitchLabel = RaLoc["ResourceTabSwitchView"];
     <div class="resource-tabs-nav">
