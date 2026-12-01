@@ -3,6 +3,12 @@ const registrations = new WeakMap();
 export function registerMetricsSplitter(element, dotNetRef) {
     unregisterMetricsSplitter(element);
 
+    // A navigation can remove the splitter between the render that registered it and this call. The element
+    // reference then resolves to null; the page registers again on its next render, so skip this one.
+    if (!element) {
+        return false;
+    }
+
     const splitter = element.querySelector(':scope > .fluent-multi-splitter');
     const bar = splitter?.querySelector(':scope > .fluent-multi-splitter-bar');
     const groupsPane = splitter?.querySelector(':scope > .fluent-multi-splitter-pane:has(> .metric-groups)');
